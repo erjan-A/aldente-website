@@ -28,8 +28,8 @@ test('the hero has air between its parts and above the product panel', async ({ 
 
 test('sections sit a clear step apart, and a heading has room above its content', async ({ page, isMobile }) => {
   const space = await page.evaluate(() => {
-    const section = document.querySelector('#calculator')!;
-    const inner = section.querySelector('.calc__inner')!;
+    const section = document.querySelector('#integrations')!;
+    const inner = section.querySelector('.stack__inner')!;
     return { pad: parseFloat(getComputedStyle(section).paddingTop), gap: parseFloat(getComputedStyle(inner).rowGap) };
   });
   expect(space.pad).toBeGreaterThanOrEqual(isMobile ? 72 : 128);
@@ -39,31 +39,55 @@ test('sections sit a clear step apart, and a heading has room above its content'
 test('no figure is set larger than a section heading', async ({ page }) => {
   const sizes = await page.evaluate(() => {
     const size = (selector: string) => [...document.querySelectorAll(selector)].map((el) => parseFloat(getComputedStyle(el).fontSize));
-    return { heading: size('#calc-title')[0]!, figures: [...size('.tile__value b'), ...size('.calc__result > output')] };
+    return { heading: size('#results-title')[0]!, figures: size('.tile__value b') };
   });
-  expect(sizes.figures.length).toBeGreaterThanOrEqual(6);
+  expect(sizes.figures.length).toBeGreaterThanOrEqual(3);
   for (const figure of sizes.figures) expect(figure).toBeLessThan(sizes.heading);
   // One size for every figure: none shouts over the others.
   expect(new Set(sizes.figures).size).toBe(1);
 });
 
-test('the calculator is one compact card: fields two by two, results in a row', async ({ page, isMobile }) => {
-  const calc = await page.evaluate(() => {
+test('the integrations are a title and one field of logo tiles: three rows of six on a desktop, one screen tall', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const field = await page.evaluate(() => {
     const rect = (el: Element) => el.getBoundingClientRect();
-    const section = document.querySelector('#calculator')!;
-    const fields = [...section.querySelectorAll('.calc__field')].map((f) => Math.round(rect(f).left));
-    const results = [...section.querySelectorAll('.calc__result')].map((r) => Math.round(rect(r).top));
-    const inputs = [...section.querySelectorAll('.calc__input')].map((i) => Math.round(rect(i).height));
-    return { height: Math.round(rect(section).height), columns: new Set(fields).size, resultRows: new Set(results).size, inputs };
+    const section = document.querySelector('#integrations')!;
+    const tiles = [...section.querySelectorAll('.shelf__plane > li')].map(rect);
+    const rows = [...new Set(tiles.map((t) => Math.round(t.top)))].sort((a, b) => a - b);
+    const widths = rows.map((top) => {
+      const row = tiles.filter((t) => Math.round(t.top) === top);
+      return Math.round(Math.max(...row.map((t) => t.right)) - Math.min(...row.map((t) => t.left)));
+    });
+    return {
+      height: Math.round(rect(section).height),
+      rows: rows.length,
+      perRow: tiles.filter((t) => Math.round(t.top) === rows[0]).length,
+      widths,
+      // The field stays inside the screen: no tile is cut off at a side.
+      left: Math.min(...tiles.map((t) => t.left)),
+      right: window.innerWidth - Math.max(...tiles.map((t) => t.right)),
+      smallest: Math.min(...tiles.map((t) => t.width)),
+      // The field ends inside the section: its last row does not run into the next section.
+      below: rect(section).bottom - Math.max(...tiles.map((t) => t.bottom)),
+    };
   });
-  expect(calc.columns).toBe(2);
-  expect(calc.inputs.every((h) => h >= 44 && h <= 48)).toBe(true);
+  // Each row is drawn wider than the one behind it: the plane comes toward the visitor.
+  for (let i = 1; i < field.widths.length; i++) expect(field.widths[i]).toBeGreaterThan(field.widths[i - 1]!);
+  expect(field.left).toBeGreaterThanOrEqual(8);
+  expect(field.right).toBeGreaterThanOrEqual(8);
+  expect(field.below).toBeGreaterThanOrEqual(24);
   if (isMobile) {
-    expect(calc.height).toBeLessThan(1000);
+    expect(field.perRow).toBe(2);
+    expect(field.rows).toBe(9);
+    expect(field.smallest).toBeGreaterThanOrEqual(104);
+    expect(field.height).toBeLessThan(1100);
   } else {
-    expect(calc.resultRows).toBe(1);
+    expect(field.perRow).toBe(6);
+    expect(field.rows).toBe(3);
+    expect(field.smallest).toBeGreaterThanOrEqual(140);
     // The whole section, with its space above and below, fits one screen.
-    expect(calc.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    expect(field.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   }
 });
 

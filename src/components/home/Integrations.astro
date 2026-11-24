@@ -1,0 +1,181 @@
+---
+import { TOOLS } from '../../data/integrations';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+/**
+ * The systems a chain already runs, as logos and nothing else: a centred title, then paper tiles lying on a
+ * plane that tilts away from the visitor. The far row is drawn smallest, the near row largest, and the field
+ * fades out toward the visitor. Each tile holds one vendor's own logo, in its own colours (data/integrations.ts).
+ *
+ * Motion: the tiles rise off the plane and settle, one after another, in a slow wave. It is CSS alone: the
+ * page's own script holds it off screen (data-paused), and with reduced motion the tiles lie still. The logos
+ * load with the page, not lazily: in Safari's engine half of the lazy ones were still missing three seconds
+ * after the field came on screen.
+ *
+ * Geometry: everything is a multiple of the plane's width (--w), so the picture is the same at every size:
+ * the tiles' height, the viewing distance (--far) and the height the tilted plane takes on screen (--rise,
+ * measured once for each number of columns). Two tiles a row on phones, three from 600px, six from 1100px.
+ */
+---
+
+<section class="stack tone-surface section" id="integrations" aria-labelledby="integrations-title">
+  <div class="container stack__inner">
+    <SectionHeader align="center" id="integrations-title" label="Integrations" title="Aldente fits the stack you run," muted="so a rollout replaces nothing." />
+
+    <div class="shelf">
+      <div class="shelf__view">
+        <ul class="shelf__plane" role="list" aria-label="Systems Aldente works with">
+          {
+            TOOLS.map((tool, n) => (
+              <li style={`--n:${n};--h:${tool.height}`}>
+                <img
+                  src={tool.logo.src}
+                  alt={tool.name}
+                  width={Math.round((tool.height * tool.logo.width) / tool.logo.height)}
+                  height={tool.height}
+                  loading="eager"
+                  decoding="async"
+                  fetchpriority="low"
+                />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* A tile that rises toward the visitor never widens the page. */
+  .stack {
+    overflow-x: clip;
+  }
+
+  .stack__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+  }
+
+  /* ---------- The field: a window onto the tilted plane ---------- */
+
+  /* As wide as the screen (out through the container's gutters), so the near row has the room it widens into. */
+  .shelf {
+    /* The plane's width, and with it the size of everything on it. */
+    --w: min(74vw, 320px);
+    --cols: 2;
+    --gap: 12px;
+    /* How far the plane leans back, how far away the visitor stands, and the height the plane takes on
+       screen, the last two in plane widths. */
+    --tilt: 44deg;
+    --far: 9;
+    --rise: 2.2;
+    /* Where the fade toward the visitor begins: at the top of the nearest row, which fades within itself. */
+    --clear: 87%;
+    /* A logo's size on a tile, against the 100px tile its height was set on. */
+    --k: 0.74;
+    /* Room above the far row for a tile on the rise. */
+    height: calc(var(--w) * var(--rise) + 24px);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-top: 24px;
+    /* Clear down to the last rows, then gone: the field runs on toward the visitor. */
+    mask-image: linear-gradient(to bottom, black 0%, black var(--clear), transparent 100%);
+  }
+
+  /* The visitor's eye, level with the far edge. It stands on an element of its own, apart from the fade, so
+     the mask never flattens the plane. */
+  .shelf__view {
+    perspective: calc(var(--w) * var(--far));
+    perspective-origin: 50% 0%;
+  }
+
+  .shelf__plane {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: var(--gap);
+    width: var(--w);
+    margin-inline: auto;
+    transform: rotateX(var(--tilt));
+    transform-origin: 50% 0%;
+    transform-style: preserve-3d;
+  }
+
+  /* A tile: a slab of paper with a lit top edge and a darker side toward the visitor. */
+  .shelf__plane > li {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    aspect-ratio: 2 / 1;
+    border-radius: var(--radius-m);
+    background: var(--paper);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 5px 0 color-mix(in srgb, var(--paper) 58%, black);
+  }
+
+  .shelf__plane img {
+    width: auto;
+    height: calc(var(--h) * var(--k) * 1px);
+    max-width: 78%;
+    object-fit: contain;
+  }
+
+  /* ---------- From 600px: three tiles a row ---------- */
+
+  @media (min-width: 600px) {
+    .shelf {
+      --w: min(60vw, 520px);
+      --cols: 3;
+      --gap: 16px;
+      --tilt: 46deg;
+      --far: 3.6;
+      --rise: 1.2;
+      --clear: 81%;
+      --k: 1;
+    }
+
+    .shelf__plane > li {
+      aspect-ratio: 5 / 3;
+    }
+  }
+
+  /* ---------- From 1100px: six tiles a row, three rows ---------- */
+
+  @media (min-width: 1100px) {
+    .shelf {
+      --w: min(74vw, 1000px);
+      --cols: 6;
+      --gap: 20px;
+      --tilt: 52deg;
+      --far: 1.35;
+      --rise: 0.262;
+      --clear: 62%;
+    }
+
+    .shelf__plane > li {
+      aspect-ratio: 3 / 2;
+      border-radius: var(--radius-l);
+    }
+  }
+
+  /* ---------- The wave ---------- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .shelf__plane > li {
+      animation: tile-rise 7s ease-in-out infinite;
+      animation-delay: calc(var(--n) * -0.37s);
+    }
+  }
+
+  /* Off the plane, toward the visitor, and back. */
+  @keyframes tile-rise {
+    0%,
+    100% {
+      translate: 0 0 0;
+    }
+    50% {
+      translate: 0 0 16px;
+    }
+  }
+</style>

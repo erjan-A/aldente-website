@@ -224,7 +224,7 @@ describe('Home hero and CTA band', () => {
     };
     expect(await title('../../src/components/home/Problem.astro')).toBe('Delivery apps refund the guest, and the store pays, right or wrong.');
     expect(await title('../../src/components/home/Results.astro')).toBe('Most errors stop at the counter, and the team gets its hours back.');
-    expect(await title('../../src/components/home/Calculator.astro')).toBe('Each wrong order is a full refund, every day, at every location.');
+    expect(await title('../../src/components/home/Integrations.astro')).toBe('Aldente fits the stack you run, so a rollout replaces nothing.');
   });
 
   it('Results: one quote per product, the first from a serving-line chain about Aldente Tab', async () => {
@@ -500,44 +500,46 @@ describe('Home sections consistency', () => {
     expect(doc.body.textContent).not.toMatch(/Aldo|Chief of Staff/);
   });
 
-  it('Calculator: four numbers in, three results out, shipped with the example’s result', async () => {
-    const { default: Calculator } = await import('../../src/components/home/Calculator.astro');
-    const html = await container.renderToString(Calculator);
-    const doc = parse(html);
-    expect(doc.querySelector('h2')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Each wrong order is a full refund, every day, at every location.');
-    const inputs = [...doc.querySelectorAll('cost-calculator input[type="number"]')];
-    expect(inputs.map((i) => [i.getAttribute('name'), i.getAttribute('value')])).toEqual([
-      ['locations', '25'],
-      ['ordersPerDay', '200'],
-      ['averageCheck', '17'],
-      ['errorRate', '7'],
+  it('Integrations: a centred title and the logos, nothing else', async () => {
+    const { default: Integrations } = await import('../../src/components/home/Integrations.astro');
+    const { TOOLS } = await import('../../src/data/integrations');
+    const doc = parse(await container.renderToString(Integrations));
+    const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
+    const section = doc.querySelector('section')!;
+    // In the calculator's place: the lighter ground after the dark products section.
+    expect(section.id).toBe('integrations');
+    expect(section.classList.contains('tone-surface')).toBe(true);
+    expect(section.getAttribute('aria-labelledby')).toBe('integrations-title');
+    expect(text(doc.querySelector('h2'))).toBe('Aldente fits the stack you run, so a rollout replaces nothing.');
+    // The title stands in the middle, over the field of logos.
+    expect(doc.querySelector('header.head')?.classList.contains('head--center')).toBe(true);
+
+    // Eighteen systems, one tile each, three rows of six on a desktop. Each tile is the vendor's own logo
+    // file with the vendor's name, never text standing in for a logo.
+    const tiles = [...doc.querySelectorAll('.shelf__plane > li')];
+    expect(tiles.map((t) => t.querySelector('img')?.getAttribute('alt'))).toEqual([
+      'Toast', 'Square', 'PAR', '7shifts', 'Slack', 'UKG',
+      'DoorDash', 'Uber Eats', 'Oracle', 'NCR Voyix', 'Restaurant365', 'Grubhub',
+      'Revel', 'WhatsApp', 'ADP', 'MarketMan', 'Telegram', 'Lightspeed',
     ]);
-    // Every field has its label.
-    expect(inputs.every((i) => i.closest('label')?.querySelector('span')?.textContent)).toBe(true);
-    expect([...doc.querySelectorAll('output')].map((o) => [o.getAttribute('data-out'), o.textContent])).toEqual([
-      ['wrong', '350'],
-      ['refunds', '$2.2M'],
-      ['saved', '$1.9M'],
-      ['perLocation', '$76K'],
-    ]);
-    // Every field says what it accepts.
-    expect(inputs.every((i) => i.hasAttribute('min') && i.hasAttribute('max'))).toBe(true);
-    // No note and no lead: the card is the whole section.
-    expect(doc.querySelector('.calc__note')).toBeNull();
-    expect(doc.querySelector('.head__lead')).toBeNull();
-    expect(doc.body.textContent).not.toMatch(/An estimate/);
-    expect(doc.querySelector('.calc__result--saved > span')?.textContent).toBe('Saved a year with Verify and Dispute');
-    // It sits on the lighter ground, after the dark products section, in the design system's Card.
-    expect(doc.querySelector('section')?.classList.contains('tone-surface')).toBe(true);
-    expect(doc.querySelector('cost-calculator')?.closest('.card')).not.toBeNull();
-    expect(doc.querySelector('a.btn--primary')?.getAttribute('href')).toBe('/demo?plan=verification');
-    // The second field says which orders it counts, since no note does.
-    expect([...doc.querySelectorAll('.calc__field > span:first-child')].map((l) => l.textContent)).toEqual([
-      'Locations',
-      'Delivery and drive-thru orders a day, per location',
-      'Average check',
-      'Orders that go out wrong',
-    ]);
+    expect(tiles.map((t) => t.querySelector('img')?.getAttribute('alt'))).toEqual(TOOLS.map((tool) => tool.name));
+    for (const tile of tiles) {
+      expect(tile.querySelectorAll('img')).toHaveLength(1);
+      const img = tile.querySelector('img')!;
+      expect(img.getAttribute('src')).toMatch(/\.svg/);
+      expect(Number(img.getAttribute('width'))).toBeGreaterThan(0);
+      expect(Number(img.getAttribute('height'))).toBeGreaterThan(0);
+      expect(text(tile)).toBe('');
+    }
+    expect(doc.querySelector('ul.shelf__plane')?.getAttribute('aria-label')).toBe('Systems Aldente works with');
+
+    // Logos alone: no Aldente mark among them, no hub, no lines or arrows, no groups, no captions, no button.
+    expect(doc.querySelectorAll('img')).toHaveLength(18);
+    expect(doc.querySelector('[src*="aldente-mark"], [src*="aldente-wordmark"], [alt*="Aldente"]')).toBeNull();
+    expect(doc.querySelector('h3, p, svg, a, .hub, .stack__hub, [class*="wire"], [class*="line"]')).toBeNull();
+    // The only words are the pill and the title.
+    expect(text(section)!.replace('Integrations', '').replace('Aldente fits the stack you run, so a rollout replaces nothing.', '').trim()).toBe('');
+    expect(text(doc.querySelector('h2'))).not.toMatch(/\d/);
   });
 
   it('Home FAQ: the questions a buyer asks before booking', async () => {
@@ -595,7 +597,7 @@ describe('Product pills', () => {
     expect(await label('../../src/components/home/ProductTour.astro')).toBe('Products');
     expect(await label('../../src/components/home/Problem.astro')).toBe('The problem');
     expect(await label('../../src/components/home/Results.astro')).toBe('Customer results');
-    expect(await label('../../src/components/home/Calculator.astro')).toBe('Calculator');
+    expect(await label('../../src/components/home/Integrations.astro')).toBe('Integrations');
     expect(await label('../../src/components/home/CaseStudy.astro')).toBe('Customer results');
     expect(await label('../../src/components/home/Voices.astro')).toBe('From our customers');
   });
@@ -642,6 +644,13 @@ describe('UI foundation', () => {
     expect(el.className).toContain('card--pad-l');
     expect(el.className).toContain('card--r-xl');
     expect(el.id).toBe('plan-vision');
+  });
+
+  it('SectionHeader: stands at the start of its row, or in the middle when asked', async () => {
+    const start = parse(await container.renderToString(SectionHeader, { props: { title: 'Results' } }));
+    expect(start.querySelector('header')?.classList.contains('head--center')).toBe(false);
+    const centre = parse(await container.renderToString(SectionHeader, { props: { title: 'Results', align: 'center' } }));
+    expect(centre.querySelector('header')?.classList.contains('head--center')).toBe(true);
   });
 
   it('SectionHeader: the pill, then the title; no eyebrow kicker on sections', async () => {

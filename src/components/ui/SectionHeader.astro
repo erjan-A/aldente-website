@@ -5,6 +5,8 @@ import ProductPill from './ProductPill.astro';
 /**
  * Section heading block. Title is an h2 in --step-h2, lead uses --step-lead.
  * Layouts: split and stack (the lead under the title, as wide as the title).
+ * It stands at the start of its row; `align="center"` puts it in the middle, for a section whose content is
+ * centred under it (the integrations field).
  */
 interface Props {
   /** Which product the section belongs to, shown as a pill above the title. */
@@ -17,13 +19,14 @@ interface Props {
   muted?: string;
   lead?: string;
   layout?: 'split' | 'stack';
+  align?: 'start' | 'center';
   id?: string;
 }
 
-const { product, label, title, muted, lead, layout = 'split', id } = Astro.props;
+const { product, label, title, muted, lead, layout = 'split', align = 'start', id } = Astro.props;
 ---
 
-<header class:list={['head', `head--${layout}`]}>
+<header class:list={['head', `head--${layout}`, { 'head--center': align === 'center' }]}>
   <div class="head__titles">
     {product ? <ProductPill product={product} label={label} /> : label && <ProductPill label={label} />}
     <h2 class="head__title" id={id}>
@@ -81,6 +84,22 @@ const { product, label, title, muted, lead, layout = 'split', id } = Astro.props
     line-height: 1.5;
     color: var(--fg-2);
     text-wrap: pretty;
+  }
+
+  /* In the middle of its row: the pill, the title and the lead on one axis. */
+  .head--center {
+    align-items: center;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .head--center .head__titles {
+    align-items: center;
+  }
+
+  /* The pill places itself at the start of its row; here it joins the axis. */
+  .head--center :global(.pill) {
+    align-self: center;
   }
 
 </style>

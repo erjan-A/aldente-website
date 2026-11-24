@@ -207,7 +207,7 @@ test.describe('home page', () => {
         ground: getComputedStyle(el).backgroundColor + getComputedStyle(el).backgroundImage,
       })),
     );
-    expect(read.map((r) => r.id)).toEqual(['hero', 'logos', 'products', 'calculator', 'results', 'faq', 'cta']);
+    expect(read.map((r) => r.id)).toEqual(['hero', 'logos', 'products', 'integrations', 'results', 'faq', 'cta']);
     expect(read.map((r) => r.tone)).toEqual([
       'tone-orange',
       'tone-surface',
@@ -233,7 +233,7 @@ test.describe('home page', () => {
   });
 
   test('names each section above its title', async ({ page }) => {
-    await expect(page.locator('main .head .pill')).toHaveText(['Products', 'Calculator', 'Customer results', 'FAQ']);
+    await expect(page.locator('main .head .pill')).toHaveText(['Products', 'Integrations', 'Customer results', 'FAQ']);
   });
 
   test('shows one result per lead product and three quotes', async ({ page }) => {
@@ -252,14 +252,75 @@ test.describe('home page', () => {
     expect(pairs.every((p) => p.sameColumn && p.joined)).toBe(true);
   });
 
-  test('works out what wrong orders cost as the visitor types', async ({ page }) => {
-    const calc = page.locator('cost-calculator');
-    await expect(calc.locator('[data-out="saved"]')).toHaveText('$1.9M');
-    await calc.getByLabel('Locations').fill('1');
-    await expect(calc.locator('[data-out="wrong"]')).toHaveText('14');
-    await expect(calc.locator('[data-out="saved"]')).toHaveText('$76K');
-    await calc.getByLabel('Average check').fill('20');
-    await expect(calc.locator('[data-out="refunds"]')).toHaveText('$102K');
+  test('shows the systems a chain already runs as logos on a tilted plane, under a centred title', async ({ page }) => {
+    const section = page.locator('#integrations');
+    await section.scrollIntoViewIfNeeded();
+    const tiles = section.locator('.shelf__plane > li');
+    await expect(tiles).toHaveCount(18);
+    // Every logo is a file that loads and draws.
+    const drawn = await section.locator('.shelf img').evaluateAll((imgs) =>
+      Promise.all((imgs as HTMLImageElement[]).map((img) => img.decode().then(() => img.naturalWidth > 0 && img.getBoundingClientRect().width > 8, () => false))),
+    );
+    expect(drawn).toHaveLength(18);
+    expect(drawn.every(Boolean)).toBe(true);
+    for (const name of ['Toast', 'Square', 'DoorDash', 'Uber Eats', 'Grubhub', 'Slack', '7shifts', 'Restaurant365']) {
+      await expect(section.getByRole('img', { name, exact: true })).toHaveCount(1);
+    }
+    const look = await section.evaluate((el) => {
+      const rect = (node: Element) => node.getBoundingClientRect();
+      const plane = el.querySelector('.shelf__plane')!;
+      const items = [...plane.children];
+      const first = rect(items[0]!);
+      const last = rect(items.at(-1)!);
+      const title = rect(el.querySelector('h2')!);
+      const shelf = getComputedStyle(el.querySelector('.shelf')!);
+      const mask = shelf.getPropertyValue('mask-image') || shelf.getPropertyValue('-webkit-mask-image');
+      return {
+        // The plane lies back: a 3D matrix, and the nearest tile is drawn larger than the farthest.
+        tilted: getComputedStyle(plane).transform.startsWith('matrix3d'),
+        nearWider: last.width > first.width * 1.08,
+        // No logo spills out of its tile.
+        inside: items.every((item) => {
+          const t = rect(item);
+          const logo = rect(item.querySelector('img')!);
+          return logo.left >= t.left && logo.right <= t.right && logo.top >= t.top - 1 && logo.bottom <= t.bottom + 1;
+        }),
+        // The field fades out toward the visitor.
+        fades: mask.includes('gradient'),
+        titleCentre: Math.abs(title.left + title.width / 2 - window.innerWidth / 2),
+        pillCentre: Math.abs(rect(el.querySelector('.pill')!).left + rect(el.querySelector('.pill')!).width / 2 - window.innerWidth / 2),
+        // Nothing but tiles in the field: no mark of ours, no lines.
+        onlyTiles: plane.querySelectorAll(':scope > :not(li)').length === 0 && el.querySelectorAll('svg, .hub, [class*="wire"]').length === 0,
+      };
+    });
+    expect(look.tilted).toBe(true);
+    expect(look.nearWider).toBe(true);
+    expect(look.inside).toBe(true);
+    expect(look.fades).toBe(true);
+    expect(look.titleCentre).toBeLessThanOrEqual(2);
+    expect(look.pillCentre).toBeLessThanOrEqual(2);
+    expect(look.onlyTiles).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test('the logo tiles rise and settle in a slow wave, and hold still off screen', async ({ page }) => {
+    const section = page.locator('#integrations');
+    await section.scrollIntoViewIfNeeded();
+    const running = () => section.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+    await expect.poll(running).toBe(18);
+    // Off screen the wave holds, like every other loop on the site.
+    await page.locator('.hero').scrollIntoViewIfNeeded();
+    await expect(section).toHaveAttribute('data-paused', '');
+    expect(await running()).toBe(0);
+  });
+
+  test('with reduced motion the logo tiles lie still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const section = page.locator('#integrations');
+    await section.scrollIntoViewIfNeeded();
+    expect(await section.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+    await expect(section.locator('.shelf__plane > li')).toHaveCount(18);
   });
 
   test('answers the usual questions before the closing band', async ({ page }) => {

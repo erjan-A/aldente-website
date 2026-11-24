@@ -50,6 +50,4 @@ export const EVENTS = {
   heroView: 'Hero view',
   /** The longer product clip was opened ("Watch it work"). Props: path. */
   videoPlay: 'Video play',
-  /** The visitor changed a number in the cost calculator, once per page view. Props: path. */
-  calculator: 'Calculator used',
 } as const;

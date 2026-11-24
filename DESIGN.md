@@ -34,6 +34,7 @@ Rules:
 - Components read the roles, not the raw colours, so they work on every tone.
 - No colour is written by hand in a component. Plain black or white with an alpha is allowed for shadows, backdrops and masks; a tint of a token is written as `color-mix(in srgb, var(--accent) 35%, transparent)`.
 - Orange marks actions, the current item and key numbers. Icons and decoration stay neutral.
+- Another company's logo keeps its own colours, and they live in its file (`src/assets/integrations/`), never in a stylesheet. It stands on a paper tile, the ground its colours were made for.
 - Selected text on an orange ground is white with deep orange letters; elsewhere it is the accent.
 - No coloured left bar on cards. No colour gradients on text. No coloured glows on controls.
 - Text keeps WCAG AA on its ground (4.5:1, large text 3:1).
@@ -50,7 +51,7 @@ One family, Onest. Geist Mono only for camera readouts, through `--font-mono`.
 | `--step-h1` | 44 to 72 px | Every page's H1 |
 | `--step-h1-split` | 49 to 68 px | A page H1 that shares its row with media |
 | `--step-h2` | 32 to 52 px | Section titles, the closing band |
-| `--step-stat` | 28 to 40 px | Every figure: result tiles, the problem's numbers, the calculator |
+| `--step-stat` | 28 to 40 px | Every figure: result tiles, the problem's numbers |
 | `--step-statement` | 24 to 40 px | One large sentence that carries a page |
 | `--step-h3` | 22 to 28 px | Sub-section and large card titles |
 | `--step-h4` | 20 to 22 px | Card titles, FAQ questions |
@@ -66,7 +67,7 @@ Rules:
 - Components never write a size of their own. A phone cap is written as `min(var(--step-…), Nvw)`.
 - Weights: 400 body, 500 secondary copy, 600 labels and controls, 700 headings and numbers. Nothing else.
 - Headings: weight 700, tight tracking, a period at the end, the second line in `--fg-3`.
-- No numbers in headlines. Numbers live in result tiles, the calculator and the lead under a heading.
+- No numbers in headlines. Numbers live in result tiles and the lead under a heading.
 - Every figure is set in `--step-stat`, one size on a page, always under the section heading. A figure never takes a heading step.
 - Sentence case everywhere.
 - A section title gives the reader something: the point, the consequence or the reason. It never just names what the section holds. One sentence, the second half muted.
@@ -82,8 +83,8 @@ There are no spacing tokens. Layout uses the 4 px grid directly:
 - Section rhythm comes from tokens: `--section-y` (72 to 152 px), `--section-gap` (40 to 64 px, heading to content), `--gutter` (20 to 48 px), `--container` (1280 px).
 - Air over size. Space does the work that large type used to: a section's space above and below is about three times its heading's size (reference: openai.com).
 - A hero: 56 to 104 px above the copy, 24 to 32 px between its lines, 56 to 88 px before the product panel, `--section-y` below. The panel still starts on the first screen.
-- A section fits one screen where its content allows (the calculator does). Compact a section before letting it run past the screen.
-- `tests/e2e/rhythm.spec.ts` checks the hero's air, the section step, the figure size and the calculator's height.
+- A section fits one screen where its content allows (the integrations field does on a desktop). Compact a section before letting it run past the screen.
+- `tests/e2e/rhythm.spec.ts` checks the hero's air, the section step, the figure size and the integrations field's height.
 - Card padding: `--card-pad-s` 16 px, `--card-pad-m` 20 to 28 px, `--card-pad-l` 20 to 32 px.
 - Touch targets are at least 44 px tall. A control drawn smaller (a hero tab inside its bar) extends its target to 44 px.
 
@@ -106,12 +107,13 @@ An inner corner is the outer radius minus the padding between them: `calc(var(--
 | --- | --- |
 | `Button` | Variants: `primary` (orange gradient), `secondary`, `dark`, `link`. Sizes: `sm` 44 px, `md` 48 px, `lg` 56 px. One primary action per section; the sticky header and the sticky booking button carry the standing one. The booking action reads "Book a live demo" everywhere; it shortens to "Book a demo" where the row would not fit: in the header under 420 px and in the home hero under 360 px. |
 | `Card` | Every boxed surface. `as` div, li, article, section or figure; `pad` s, m, l or none; `radius` l or xl. Recolour it through the roles (`--card`, `--card-line`, `--fg`). Never nest a Card in a Card. |
-| `SectionHeader` | Every section title: a pill, the claim, a muted second line, an optional lead. |
+| `SectionHeader` | Every section title: a pill, the claim, a muted second line, an optional lead. It stands at the start of its row; `align="center"` puts it in the middle, for a section whose content is centred under it (the integrations field). |
 | `ProductPill` | Names the product a section belongs to, or a plain topic. A plain pill may carry an icon (`icon`), as "For restaurant chains" does in the home hero. On orange the pill is a dark chip and its icon takes the ink. |
 | Tab scene (product tour) | Under the serving-line clip, the product's own screen follows it: three box cards and the steam table. Their seconds (`data-at`, `data-until`) are read off the clip's own screen; change them only against the clip. A box that has not reached the line is an empty dashed slot. Cards sit side by side when the panel is at least 370 px wide, else one under another (a container query). |
 | Customer results | Three equal cards, one per product: the pill, the figure with its unit, one short line, then the operator's words on the section's ground. The lines and the quotes are kept close in length so the cards end level. |
 | `Faq` | Questions as native `details`, under a `SectionHeader`. |
 | Home hero copy | A pill for the audience, the headline, then one plain line per product (Tab, Verify, Dispute), without icons. Everything is centred. The pill sits a step closer to the headline than the headline does to the lines under it. |
+| Integrations field | The systems a chain already runs, as logos and nothing else (`Integrations`, `src/data/integrations.ts`): a centred title, then paper tiles on a plane that tilts away from the visitor. The far row is drawn smallest, the near row largest, and the nearest row fades out within itself. One vendor logo to a tile, the vendor's own file in its own colours; no mark of ours, no lines, no captions. Six tiles a row in three rows from 1100 px, three a row from 600 px, two a row on phones. The plane's sizes are all multiples of its width, so the picture is the same at every size. |
 | Customer logos | A moving row in one light tone (`ProofBar`), six customers, the larger chains mixed with the newer ones. A colour logo is first made into one-tone artwork on a transparent ground. The orders line stands still above the row on every screen; only logos move. Still and wrapped with reduced motion. |
 | News bar | Orange on every page, the same sentence on every screen. Below 768 px it runs past as a news line and "Learn more" stays in place; with reduced motion it stands still and wraps. |
 | Promo popup | A dialog that greets a visitor for a few days and stops by itself (`PromoPopup`, `src/data/promo.ts`). A paper `Card` on a dark backdrop: Close, the promo's own art, one line and one action. The action is the dark button; orange stays with booking. Once per visit, never on the booking page, never over another dialog. Under 600 px the button takes the full width. |
@@ -134,6 +136,7 @@ Build new sections from these, not from hand-made boxes.
 - The two Verify clips (hero and product tour) are one piece of footage with the product's own interface drawn over it: the app's order card, status tags, item rows, corner brackets, colours and fonts (Golos Text, JetBrains Mono), taken from the app's code. To change them, edit the overlay plan and render again; the files and the steps are in the brain folder `00_INBOX/2026-11-17-verify-clip/`.
 - The closing orange band has one background effect, the slat wall (`src/scripts/slat-sea-gl.ts`): small slats shaded by a slow swell. It loads when the band nears the screen. Light crests stay off the white text (`glintZone` in `src/lib/slats.ts`); the band has no watermark.
 - No other section gets a background effect.
+- The integrations field moves in CSS alone: its tiles rise off the plane and settle, one after another, in a slow wave. Like every loop it holds off screen, and with reduced motion the tiles lie still.
 - Buttons do not lift or glow on hover.
 
 ## Exemptions
