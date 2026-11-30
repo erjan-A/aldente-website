@@ -23,23 +23,26 @@ describe('NAV_GROUPS', () => {
     expect(FOOTER.flatMap((col) => col.links).map((l) => l.href)).toContain('/security');
   });
 
-  it('links the four products by their exact names and carries the product id', () => {
+  it('links the five products by their exact names and carries the product id', () => {
     const items = menu('Products').items;
     expect(items.map((i) => i.product)).toEqual([...PRODUCT_IDS]);
-    expect(items.map((i) => i.label)).toEqual(['Aldente Tab', 'Aldente Verify', 'Aldente Dispute', 'Aldente Playbooks']);
-    expect(items.map((i) => i.href)).toEqual(['/tab', '/order-verification', '/order-verification#dispute', '/playbooks']);
+    expect(items.map((i) => i.label)).toEqual(['Aldente Tab', 'Aldente Verify', 'Aldente Dispute', 'Aldo', 'Aldente MCP/API']);
+    // Aldente MCP/API has no page of its own: its link opens its part of the home page.
+    expect(items.map((i) => i.href)).toEqual(['/tab', '/order-verification', '/order-verification#dispute', '/playbooks', '/#mcp-api']);
     expect(items.map((i) => i.note)).toEqual(PRODUCT_IDS.map((id) => PRODUCTS[id].note));
     for (const id of PRODUCT_IDS) expect(PRODUCTS[id].icon, id).toBeTruthy();
   });
 
-  it('has four products: Aldo and Aldente Vision are one, Aldente Playbooks', () => {
-    // Aldente Tab, the newest product, leads wherever the products are listed (2026-11-17).
-    expect([...PRODUCT_IDS]).toEqual(['tab', 'verify', 'dispute', 'playbooks']);
+  it('has five products: the three for every order, Aldo with Search and Playbooks, and Aldente MCP/API', () => {
+    // Aldente Tab, the newest order product, leads wherever the products are listed (2026-11-17). The
+    // developer product comes last (2026-11-26).
+    expect([...PRODUCT_IDS]).toEqual(['tab', 'verify', 'dispute', 'playbooks', 'api']);
     expect(PRODUCT_IDS.map((id) => `${PRODUCTS[id].short}: ${PRODUCTS[id].does}`)).toEqual([
       'Tab: Line ring-up',
       'Verify: Order check',
       'Dispute: Refund evidence',
-      'Playbooks: Checks in Slack',
+      'Aldo: Search and Playbooks',
+      'MCP/API: Data for your software and AI agents',
     ]);
   });
 
@@ -74,8 +77,8 @@ describe('ANNOUNCEMENT', () => {
 
 describe('FOOTER', () => {
   it('links the products and solutions by their exact names', () => {
-    expect(FOOTER[0]!.links.map((l) => l.label)).toEqual(['Aldente Tab', 'Aldente Verify', 'Aldente Dispute', 'Aldente Playbooks']);
-    expect(FOOTER[0]!.links.map((l) => l.href)).toEqual(['/tab', '/order-verification', '/order-verification#dispute', '/playbooks']);
+    expect(FOOTER[0]!.links.map((l) => l.label)).toEqual(['Aldente Tab', 'Aldente Verify', 'Aldente Dispute', 'Aldo', 'Aldente MCP/API']);
+    expect(FOOTER[0]!.links.map((l) => l.href)).toEqual(['/tab', '/order-verification', '/order-verification#dispute', '/playbooks', '/#mcp-api']);
     expect(FOOTER[1]!.links).toEqual([
       { label: 'Operations', href: '/solutions/operations' },
       { label: 'HR', href: '/solutions/hr' },

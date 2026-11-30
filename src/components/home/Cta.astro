@@ -11,7 +11,7 @@ interface Props {
 
 const {
   title = 'See it on your orders.',
-  text = 'A 30-minute demo with our team. We show the checks on orders like yours and estimate the result for your locations.',
+  text = 'A 30-minute demo with our team, on orders like yours.',
   plan,
 } = Astro.props;
 const demoHref = plan ? `${LINKS.demo}?plan=${plan}` : LINKS.demo;

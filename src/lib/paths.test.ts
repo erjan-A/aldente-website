@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeEntry, isCurrentPage, isWithin, linkPath, pagePath } from './paths';
+import { activeEntry, isCurrentPage, isHomeSection, isWithin, linkPath, pagePath } from './paths';
 
 describe('pagePath', () => {
   it('gives the clean address for built .html pages', () => {
@@ -40,6 +40,20 @@ describe('isCurrentPage', () => {
     expect(isCurrentPage('/solutions/hr', '/solutions/delivery')).toBe(false);
     expect(isCurrentPage('/solutions/hr', '/solutions')).toBe(false);
     expect(isCurrentPage('/tab', '#schedule')).toBe(false);
+  });
+});
+
+describe('isHomeSection', () => {
+  it('knows a link to a part of the home page', () => {
+    expect(isHomeSection('/#mcp-api')).toBe(true);
+    expect(isHomeSection('/index.html#products')).toBe(true);
+  });
+
+  it('leaves pages, and parts of other pages, alone', () => {
+    expect(isHomeSection('/')).toBe(false);
+    expect(isHomeSection('/order-verification#dispute')).toBe(false);
+    expect(isHomeSection('#schedule')).toBe(false);
+    expect(isHomeSection('https://aldenteai.com/#mcp-api')).toBe(false);
   });
 });
 

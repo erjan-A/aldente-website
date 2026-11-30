@@ -1,24 +1,28 @@
 ---
+import Aldo from '../components/home/Aldo.astro';
 import Cta from '../components/home/Cta.astro';
+import McpApi from '../components/home/McpApi.astro';
 import Hero from '../components/home/Hero.astro';
 import Integrations from '../components/home/Integrations.astro';
 import LogoBand from '../components/home/LogoBand.astro';
-import ProductTour from '../components/home/ProductTour.astro';
+import Orders from '../components/home/Orders.astro';
 import Results from '../components/home/Results.astro';
 import Faq from '../components/ui/Faq.astro';
 import { HOME_FAQ } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-// The page follows a buyer's questions: what is it, what does each product do, does it fit what we run, did
-// it work for others, what about my objections, book. The questions sit right before the booking band. The
-// problem itself is told on the About page.
-// Neighbouring sections never share a ground: orange, surface, dark, surface, paper, dark, orange.
+// v2 prototype. The page is three chapters, one per product set, each led by its clip:
+// vision AI for every order (Tab, Verify, Dispute), Aldo the chief of staff (Search, Playbooks) and
+// Aldente MCP/API for a customer's software and AI agents. Then: does it fit what we run, did it work for others, the questions, book.
+// Neighbouring sections never share a ground: orange, surface, dark, paper, dark, surface, paper, dark, orange.
 ---
 
-<BaseLayout watch>
+<BaseLayout>
   <Hero />
   <LogoBand />
-  <ProductTour />
+  <Orders />
+  <Aldo />
+  <McpApi />
   <Integrations />
   <Results />
   <Faq items={HOME_FAQ} tone="dark" />

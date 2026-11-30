@@ -5,7 +5,7 @@ import { SOLUTIONS } from './solutions';
 export const SITE = {
   name: 'Aldente AI',
   url: 'https://aldenteai.com',
-  tagline: 'Vision AI for every order.',
+  tagline: 'Vision AI for restaurant chains.',
   description:
     'Aldente is vision AI for restaurant chains: every order checked before pickup, every refund claim answered with proof, and orders rung up while staff build them.',
   email: 'support@aldenteai.com',
@@ -147,20 +147,20 @@ export const HOME_FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Does it work with our POS and delivery apps?',
-    a: 'Yes. Aldente works with any POS system. Aldente Verify reads the ticket from the receipt under the camera or straight from your POS, and Aldente Dispute keeps every delivery-app claim in one list.',
+    a: 'Yes. Aldente works with any POS system. Aldente Dispute keeps every delivery-app claim in one list.',
   },
   {
     q: 'Do staff have to change how they pack?',
-    a: 'No. Staff put the receipt under the camera and pack as they do today. Aldente shows what is missing before the bag is closed.',
+    a: 'No. Staff put the receipt under the camera and pack as they do today.',
   },
   {
     q: 'How long until a location is live?',
-    a: 'Most locations are live within 2–3 weeks: install and connect in week one, go live in weeks two and three.',
+    a: 'Most locations are live within 2–3 weeks.',
   },
   { q: 'Can we start with one location?', a: 'Yes. Many chains start with one or two locations and roll out after the first results.' },
   {
     q: 'What happens to our footage?',
-    a: 'Footage and records stay in your account and are used to run your workspace. Access follows roles, locations and regions, and you set how long footage is kept, per location.',
+    a: 'Footage and records stay in your account. Access follows roles, locations and regions, and you set how long footage is kept, per location.',
   },
 ];
 

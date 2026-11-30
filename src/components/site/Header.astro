@@ -1,17 +1,18 @@
 ---
 import wordmark from '../../assets/logos/aldente-wordmark.svg';
 import { LINKS, NAV_GROUPS, isNavMenu, type NavLink } from '../../data/site';
-import { activeEntry, isCurrentPage, pagePath } from '../../lib/paths';
+import { activeEntry, isCurrentPage, isHomeSection, pagePath } from '../../lib/paths';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import NavRow from './NavRow.astro';
 
 const pathname = Astro.url.pathname;
-const isCurrent = (href: string) => isCurrentPage(pathname, href);
+/** A link to a part of the home page (Aldente MCP/API) is not a page: it marks nothing, on the home page too. */
+const isCurrent = (href: string) => !isHomeSection(href) && isCurrentPage(pathname, href);
 /** The top-level entry that holds this page ("Product" on /order-verification), marked with the accent underline. */
 const active = activeEntry(
   pathname,
-  NAV_GROUPS.map((group) => (isNavMenu(group) ? group.items.map((item) => item.href) : [group.href])),
+  NAV_GROUPS.map((group) => (isNavMenu(group) ? group.items.map((item) => item.href) : [group.href]).filter((href) => !isHomeSection(href))),
 );
 const menus = NAV_GROUPS.filter(isNavMenu);
 const links = NAV_GROUPS.filter((group): group is NavLink => !isNavMenu(group));

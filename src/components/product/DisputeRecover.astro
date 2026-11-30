@@ -20,16 +20,23 @@ const steps = [
   { title: 'Evidence ready', text: 'The pack is ready when your team answers the claim.' },
 ];
 const items = ['Sandwich', 'Fries', 'Drink 1', 'Drink 2'];
+
+interface Props {
+  /** The section's ground: surface where a dark section stands right above it (the Verify page). */
+  tone?: 'dark' | 'surface';
+}
+
+const { tone = 'dark' } = Astro.props;
 ---
 
-<section class="dispute tone-dark section" id="dispute" aria-labelledby="dispute-title">
+<section class:list={['dispute', `tone-${tone}`, 'section']} id="dispute" aria-labelledby="dispute-title">
   <div class="container dispute__inner">
     <SectionHeader
       id="dispute-title"
       product="dispute"
       title="Every refund claim"
       muted="answered with proof."
-      lead="Delivery apps charge the store for refund claims, right or wrong. Aldente Dispute builds the evidence pack for each claim."
+      lead="Delivery apps charge the store for refund claims, right or wrong."
     />
 
     <scroll-beats class="dispute__beats" data-beats="4" data-beat="4" data-start="0.05" data-end="0.55">

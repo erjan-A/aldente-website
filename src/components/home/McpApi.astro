@@ -1,0 +1,100 @@
+---
+import { getImage } from 'astro:assets';
+import clipWide from '../../assets/images/clip-mcp-api.jpg';
+import clipTall from '../../assets/images/clip-mcp-api-tall.jpg';
+import { LINKS } from '../../data/site';
+import Button from '../ui/Button.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Sheet from '../ui/Sheet.astro';
+
+/**
+ * v2 prototype, chapter 3: Aldente MCP/API, the developer product (FACTS `mcp-api`), on one sheet (`Sheet`, a
+ * clip as wide as the sheet). Aldente connects to the cameras in a store and gives a customer's software and
+ * AI agents what the cameras see. The title names the three ways in. The clip reads left to right, one case per
+ * way in: the trigger, what the camera sees, what Aldente sends, what the software does. A wide cut from 640 px,
+ * a stacked cut on phones. On the last line: who it is for, and the one button.
+ * The event names and the screens in the clip are examples.
+ */
+const wide = await getImage({ src: clipWide, width: 1866, format: 'webp' });
+const tall = await getImage({ src: clipTall, width: 720, format: 'webp' });
+const alt =
+  'Aldente MCP/API, three cases, each in four steps: the trigger, what the camera sees, what Aldente sends, what your software does. Webhook: a POS ticket is placed, the camera sees the order packed, Aldente sends order.verified and the ordering app shows the order checked, with its photo. API call: a kiosk asks how long the line is, the camera sees nine guests in four groups, Aldente answers store.line and the kiosk turns on busy mode. MCP: an AI agent asks if the kitchen is ready for the rush, the camera sees 22 tickets, Aldente answers store.load and the agent tells the store manager in chat and the crew by voice.';
+---
+
+<section class="api tone-dark section" id="mcp-api" aria-labelledby="mcp-api-title">
+  <div class="container">
+    <Sheet as="div" shape="panorama">
+      <SectionHeader
+        slot="head"
+        id="mcp-api-title"
+        product="api"
+        title="Give your software and AI agents eyes in every store."
+        muted="By webhook, API call or MCP."
+      />
+      <Fragment slot="media">
+        <loop-video class="api__clip api__clip--wide">
+          <video src="/media/mcp-api.mp4" poster={wide.src} width="1866" height="666" muted loop playsinline controls preload="none" aria-label={alt}></video>
+        </loop-video>
+        <loop-video class="api__clip api__clip--tall">
+          <video src="/media/mcp-api-tall.mp4" poster={tall.src} width="720" height="1378" muted loop playsinline controls preload="none" aria-label={alt}></video>
+        </loop-video>
+      </Fragment>
+      <p slot="foot" class="api__for">For POS, ordering, kiosk and delivery platforms, and for AI agents such as Claude.</p>
+      <Button slot="link" href={`${LINKS.demo}?utm_medium=partner`} variant="secondary" arrow>Get MCP/API access</Button>
+    </Sheet>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/loop-video';
+</script>
+
+<style>
+  .api__clip {
+    display: block;
+  }
+
+  .api__clip video {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--bg);
+  }
+
+  .api__clip--wide {
+    display: none;
+  }
+
+  .api__clip--wide video {
+    aspect-ratio: 1866 / 666;
+  }
+
+  .api__clip--tall video {
+    aspect-ratio: 720 / 1378;
+  }
+
+  /* Who it is for: the section's lead, at the foot of the sheet. */
+  .api__for {
+    font-size: var(--step-lead);
+    line-height: 1.5;
+    color: var(--fg-2);
+    text-wrap: balance;
+  }
+
+  @media (max-width: 639px) {
+    /* The button's edge is 20 px from the sheet's on three sides, like the words above it. */
+    .api :global(.sheet__link) {
+      padding-bottom: 12px;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .api__clip--wide {
+      display: block;
+    }
+
+    .api__clip--tall {
+      display: none;
+    }
+  }
+</style>

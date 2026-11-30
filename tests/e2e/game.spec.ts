@@ -184,8 +184,12 @@ test.describe('on aldenteai.com the game counts in the site’s Umami', () => {
   async function asProduction(context: BrowserContext, baseURL: string) {
     await context.route('https://aldenteai.com/**', async (route) => {
       const url = new URL(route.request().url());
-      const response = await route.fetch({ url: `${baseURL}${url.pathname}${url.search}` });
-      await route.fulfill({ response });
+      // A request the page has dropped (a redirect, a new page, the end of the test) has no one waiting for
+      // its answer: the stand-in lets it go. A page that really lacks a file fails its own checks.
+      await route
+        .fetch({ url: `${baseURL}${url.pathname}${url.search}` })
+        .then((response) => route.fulfill({ response }))
+        .catch(() => {});
     });
     await context.route(`${ANALYTICS.script}*`, async (route) => {
       await new Promise((r) => setTimeout(r, 400));

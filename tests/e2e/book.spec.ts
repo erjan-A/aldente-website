@@ -133,11 +133,19 @@ test('the booking page has the calendar on the page, so no button', async ({ pag
   await expect(page.locator('book-demo')).toHaveCount(0);
 });
 
-test('the home page keeps its own booking buttons clear of it', async ({ page }) => {
+test('the home page keeps its own booking button and the film’s controls clear of it', async ({ page }) => {
   await page.goto('/');
+  await page.waitForLoadState('load');
   await expect(page.locator(sticky)).toBeVisible();
+  // The hero has one action of its own, and the sticky button does not cover it.
+  await expect(page.locator('.hero a')).toHaveCount(1);
   await page.locator('.hero').getByRole('link', { name: 'Book a live demo' }).click({ trial: true });
-  await page.locator('.hero').getByRole('link', { name: 'Watch it work' }).click({ trial: true });
+  // Nor does it cover the film's bar on the first screen: every chapter name and, where the bar has one, the
+  // pause button take a click.
+  const bar = page.locator('.hero .hm__bar');
+  for (const name of ['Tab', 'Verify', 'Dispute', 'Search', 'Playbooks']) await bar.getByRole('button', { name, exact: true }).click({ trial: true });
+  const pause = bar.locator('button[data-toggle]');
+  if (await pause.isVisible()) await pause.click({ trial: true });
 });
 
 test.describe('on a first visit', () => {

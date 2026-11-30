@@ -1,0 +1,86 @@
+---
+import { getImage } from 'astro:assets';
+import clipChat from '../../assets/images/clip-aldo-chat.jpg';
+import { PRODUCTS } from '../../data/products';
+import Button from '../ui/Button.astro';
+import FeatureList, { type Feature } from '../ui/FeatureList.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Sheet from '../ui/Sheet.astro';
+
+/**
+ * v2 prototype, chapter 2: Aldo, the chief of staff, on one sheet (`Sheet`, a tall clip). The title carries the
+ * line "Always on, never blinking."; under it the two functions, each with its one line; at the foot three
+ * questions a manager would ask and the link. The clip beside them shows the rest: a search first, then the
+ * Playbook it turns into. It stands on the sheet's dark stage, so the white Slack window reads as an object.
+ */
+const modes: Feature[] = [
+  { icon: 'search', title: 'Search', text: 'Ask about any camera, any shift. Aldo answers in Slack with the clip.' },
+  { icon: 'repeat', title: 'Playbooks', text: 'Set a task once. Aldo runs it every shift and alerts the right person.' },
+];
+const asks = ['When did the counter line go over 6 guests?', 'Which tables waited over 10 minutes?', 'How many guests came in at lunch?'];
+const poster = await getImage({ src: clipChat, width: 720, format: 'webp' });
+---
+
+<section class="aldo tone-paper section" id="aldo" aria-labelledby="aldo-title">
+  <div class="container">
+    <Sheet as="div" shape="portrait" stage>
+      <SectionHeader slot="head" id="aldo-title" product="playbooks" title="Aldo, your chief of staff." muted="Always on, never blinking." />
+      <loop-video slot="media" class="aldo__clip">
+        <video
+          src="/media/aldo-chat.mp4"
+          poster={poster.src}
+          width="720"
+          height="900"
+          muted
+          loop
+          playsinline
+          controls
+          preload="none"
+          aria-label="Aldo in Slack: a manager asks when the counter line went over six guests. Aldo answers with the stores, the times and the clip, saves the task as a Playbook, and the next day alerts the shift lead in the store channel."
+        />
+      </loop-video>
+      <FeatureList slot="features" items={modes} layout="row" />
+      <ul slot="foot" class="aldo__asks" role="list" aria-label="Questions to ask Aldo">
+        {asks.map((ask) => <li>“{ask}”</li>)}
+      </ul>
+      <Button slot="link" href={PRODUCTS.playbooks.href} variant="link">See Aldo</Button>
+    </Sheet>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/loop-video';
+</script>
+
+<style>
+  /* The clip in the sheet's stage: never wider than it reads well, and the whole frame on every screen. */
+  .aldo__clip {
+    display: block;
+    width: min(100%, 460px);
+  }
+
+  .aldo__clip video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 720 / 900;
+    background: var(--paper-card);
+  }
+
+  /* What a manager types, as written: plain quoted lines. They are not controls, so they are not drawn as chips. */
+  .aldo__asks {
+    display: grid;
+    gap: 8px;
+    font-size: var(--step-body);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--fg-2);
+  }
+
+  @media (max-width: 639px) {
+    /* The link stands close under the questions. */
+    .aldo :global(.sheet__link) {
+      margin-top: -8px;
+    }
+  }
+</style>

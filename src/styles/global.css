@@ -32,6 +32,8 @@
     linear-gradient(165deg, #d9491f 0%, #c43a12 48%, #a92a0a 100%);
   /* Behind the hero's centred copy: the orange's deep middle, so white text keeps its contrast over the glow. */
   --surface-orange-shade: radial-gradient(760px 400px at 50% 310px, rgb(196 60 16 / 0.96) 0%, rgb(196 60 16 / 0.95) 45%, rgb(196 60 16 / 0.7) 70%, rgb(196 60 16 / 0) 100%);
+  /* The same ground for the home hero's split layout, where the copy stands at the start of the row. */
+  --surface-orange-shade-split: radial-gradient(760px 620px at 22% 320px, rgb(196 60 16 / 0.96) 0%, rgb(196 60 16 / 0.95) 45%, rgb(196 60 16 / 0.7) 70%, rgb(196 60 16 / 0) 100%);
   --ok: #4fbf85;
   --ok-soft: rgb(79 191 133 / 0.14);
   --ok-deep: #147a43; /* green text on white product UI */
@@ -173,14 +175,14 @@
   color: var(--fg);
 }
 
-/* The dark ground a step up (--surface), hairlines at its edges. Cards sit a step down, on the dark ground,
-   so orange labels and muted ink keep AA on them (orange on --surface-2 would not). */
+/* The dark ground a step up (--surface). The step in tone is its edge: no rule is drawn between sections
+   (owner, 2026-11-25). Cards sit a step down, on the dark ground, so orange labels and muted ink keep AA on
+   them (orange on --surface-2 would not). */
 .tone-surface {
   --card: var(--bg);
   --tag-bg: var(--surface-2);
   --tone-bg: var(--surface);
   background: var(--surface);
-  border-block: 1px solid var(--line);
 }
 
 .tone-paper {

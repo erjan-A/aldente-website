@@ -6,24 +6,48 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
-test('the hero has air between its parts and above the product panel', async ({ page, isMobile }) => {
+test('the hero has air between its parts: the words over the film on a phone, beside it on a desktop', async ({ page, isMobile }) => {
   const gaps = await page.evaluate(() => {
     const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-    const [hero, title, lead, actions, media] = ['.hero', '.hero__title', '.hero__lead', '.hero__actions', '.hero .hm'].map(box);
+    const [hero, copy, title, lead, actions, media, logos] = ['.hero', '.hero__copy', '.hero__title', '.hero__lead', '.hero__actions', '.hero .hm', '.marquee'].map(box);
     return {
-      above: Math.round(title!.top - hero!.top),
+      above: Math.round(copy!.top - hero!.top),
+      below: Math.round(hero!.bottom - Math.max(copy!.bottom, media!.bottom)),
       titleToLead: Math.round(lead!.top - title!.bottom),
       leadToActions: Math.round(actions!.top - lead!.bottom),
       actionsToMedia: Math.round(media!.top - actions!.bottom),
       mediaTop: Math.round(media!.top),
+      beside: media!.left >= copy!.right,
+      offCentre: Math.abs((copy!.top + copy!.bottom) / 2 - (media!.top + media!.bottom) / 2),
+      heroBottom: Math.round(hero!.bottom),
+      logosBottom: Math.round(logos!.bottom),
     };
   });
-  expect(gaps.above).toBeGreaterThanOrEqual(isMobile ? 80 : 120);
+  const screen = page.viewportSize()!.height;
   expect(gaps.titleToLead).toBeGreaterThanOrEqual(24);
-  expect(gaps.leadToActions).toBeGreaterThanOrEqual(isMobile ? 28 : 36);
-  expect(gaps.actionsToMedia).toBeGreaterThanOrEqual(isMobile ? 48 : 64);
-  // The product panel still starts on the first screen.
-  expect(gaps.mediaTop).toBeLessThan(page.viewportSize()!.height);
+  // The film still starts on the first screen.
+  expect(gaps.mediaTop).toBeLessThan(screen);
+  if (isMobile) {
+    // The words stand centred over the film. Nothing stands above the headline, so the air above it is the hero's own.
+    expect(gaps.beside).toBe(false);
+    expect(gaps.above).toBeGreaterThanOrEqual(56);
+    expect(gaps.leadToActions).toBeGreaterThanOrEqual(28);
+    expect(gaps.actionsToMedia).toBeGreaterThanOrEqual(48);
+  } else {
+    // The split (owner's pick, 2026-11-27): the words at the start of the row, the film beside them, both
+    // centred on one line, with the same air above and below.
+    expect(gaps.beside).toBe(true);
+    expect(gaps.offCentre).toBeLessThanOrEqual(1);
+    expect(gaps.above).toBeGreaterThanOrEqual(64);
+    expect(gaps.above).toBeLessThanOrEqual(96);
+    expect(Math.abs(gaps.above - gaps.below)).toBeLessThanOrEqual(1);
+    // The headline, the lines and the button stand one step apart.
+    expect(gaps.leadToActions).toBe(gaps.titleToLead);
+    expect(gaps.leadToActions).toBeLessThanOrEqual(32);
+    // The whole hero and the customer logos under it fit the first screen.
+    expect(gaps.heroBottom).toBeLessThan(screen);
+    expect(gaps.logosBottom).toBeLessThanOrEqual(screen);
+  }
 });
 
 test('sections sit a clear step apart, and a heading has room above its content', async ({ page, isMobile }) => {
@@ -118,7 +142,9 @@ test('the footer is one compact ruled grid', async ({ page, isMobile }) => {
     // Two columns a row, and every link a full touch target.
     expect(new Set(layout.columnTops).size).toBe(2);
     expect(Math.min(...layout.links)).toBeGreaterThanOrEqual(44);
-    expect(layout.height).toBeLessThan(800);
+    // Five products take three rows of links on a phone, one row more than four did: the limit is the old
+    // 800 px plus that one 44 px row.
+    expect(layout.height).toBeLessThan(844);
   } else {
     // The brand cell and the four columns stand on one line.
     expect(new Set([layout.brandTop, ...layout.columnTops]).size).toBe(1);
@@ -159,18 +185,25 @@ test('white text on the orange hero keeps its contrast against what is painted b
   await page.goto('/');
   await page.waitForLoadState('load');
   await page.waitForTimeout(1200);
+  // With reduced motion the film stands on its first shot, which is in no chapter: every name in the bar is
+  // white words on the hero's own ground (no chapter carries the white pill).
+  await expect(page.locator('.hm__chip.is-on')).toHaveCount(0);
   const boxes = await page.evaluate(() =>
-    ['.hero .pill', '.hero__title', '.hero__lead'].map((selector) => {
-      const el = document.querySelector(selector)!;
-      const r = el.getBoundingClientRect();
-      const [red, green, blue, alpha = 1] = getComputedStyle(el).color.match(/[\d.]+/g)!.map(Number);
-      // Inside the pill, not on its hairline border.
-      const inset = selector.endsWith('.pill') ? 4 : 0;
-      return { selector, x: Math.max(0, Math.floor(r.x)) + inset, y: Math.floor(r.y) + inset, w: Math.floor(r.width) - 2 * inset, h: Math.floor(r.height) - 2 * inset, ink: [red!, green!, blue!], alpha };
-    }),
+    ['.hero__title', '.hero__lead', '.hm__chip'].flatMap((selector) =>
+      [...document.querySelectorAll(selector)].map((el) => {
+        const r = el.getBoundingClientRect();
+        const [red, green, blue, alpha = 1] = getComputedStyle(el).color.match(/[\d.]+/g)!.map(Number);
+        return { selector, x: Math.max(0, Math.floor(r.x)), y: Math.floor(r.y), w: Math.floor(r.width), h: Math.floor(r.height), ink: [red!, green!, blue!], alpha };
+      }),
+    ),
   );
-  await page.addStyleTag({ content: '.hero__copy, .hero__copy * { color: transparent !important; } ' });
-  const { data, info } = await sharp(await page.screenshot()).raw().toBuffer({ resolveWithObject: true });
+  // The headline, the two lines and the five chapter names.
+  expect(boxes.map((box) => box.selector)).toEqual(['.hero__title', '.hero__lead', '.hm__chip', '.hm__chip', '.hm__chip', '.hm__chip', '.hm__chip']);
+  await page.addStyleTag({ content: '.hero__copy, .hero__copy *, .hm__bar, .hm__bar * { color: transparent !important; } ' });
+  // The whole hero, from the top of the page: on a short phone the film's bar ends under the first screen.
+  const hero = await page.evaluate(() => Math.ceil(document.querySelector('.hero')!.getBoundingClientRect().bottom));
+  const shot = await page.screenshot({ fullPage: true, clip: { x: 0, y: 0, width: page.viewportSize()!.width, height: hero } });
+  const { data, info } = await sharp(shot).raw().toBuffer({ resolveWithObject: true });
   const scale = info.width / page.viewportSize()!.width;
   const channel = (c: number) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
   const luminance = ([r, g, b]: number[]) => 0.2126 * channel(r!) + 0.7152 * channel(g!) + 0.0722 * channel(b!);
@@ -203,50 +236,117 @@ test('the customer result cards are three equal, compact cards', async ({ page, 
   expect(cards[0]!.height).toBeLessThanOrEqual(480);
 });
 
-test('the product tabs under the hero buttons match them: the same height and the same type size', async ({ page }) => {
-  await page.goto('/');
-  const sizes = await page.evaluate(() => {
-    const button = document.querySelector('.hero__actions a')!;
-    const bar = document.querySelector('.hm__tabs')!;
-    const tab = document.querySelector('.hm__tab:not([aria-selected="true"])')!;
-    const [b, t] = [bar.getBoundingClientRect(), tab.getBoundingClientRect()];
-    // A tap anywhere in the bar's height, over a tab, lands on that tab.
-    const hit = (y: number) => document.elementFromPoint(t.left + t.width / 2, y)?.closest('[role="tab"]') === tab;
-    return {
-      button: button.getBoundingClientRect().height,
-      bar: b.height,
-      buttonType: getComputedStyle(button).fontSize,
-      tabType: getComputedStyle(tab).fontSize,
-      target: hit(b.top + 1) && hit(b.bottom - 1),
-    };
-  });
-  expect(sizes.bar).toBe(sizes.button);
-  expect(sizes.tabType).toBe(sizes.buttonType);
-  expect(sizes.target).toBe(true);
-});
-
-test('the hero tab progress holds while the panel waits off screen', async ({ page }) => {
+test('the chapter bar under the hero film is one plain row: 32 px tall, 44 px tap targets, fitted to the player’s width', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('load');
-  await expect(page.locator('.hm')).toHaveAttribute('data-playing', '');
-  const state = () => page.evaluate(() => document.getAnimations().find((a) => (a as CSSAnimation).animationName === 'hm-progress')?.playState);
-  expect(await state()).toBe('running');
-  await page.evaluate(() => document.querySelector('.hm')!.setAttribute('data-waiting', ''));
-  expect(await state()).toBe('paused');
+  // On a short phone the bar starts under the first screen: bring it in, so a tap can be tried on it.
+  await page.locator('.hero .hm__bar').evaluate((row) => row.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const bar = await page.evaluate(() => {
+    const rect = (el: Element) => el.getBoundingClientRect();
+    const player = document.querySelector('.hero .hm')!;
+    const row = rect(player.querySelector('.hm__bar')!);
+    const chips = [...player.querySelectorAll('.hm__chip')];
+    const film = rect(player.querySelector('video')!);
+    // A tap within 44 px of height, over a name, lands on that name.
+    const hit = (chip: Element, y: number) => document.elementFromPoint(rect(chip).left + rect(chip).width / 2, y)?.closest('.hm__chip') === chip;
+    const shown = (selector: string) => getComputedStyle(player.querySelector(selector)!).display !== 'none';
+    const toggle = rect(player.querySelector('.hm__toggle')!);
+    return {
+      width: rect(player).width,
+      height: row.height,
+      under: Math.round(row.top - film.bottom),
+      rows: new Set(chips.map((chip) => Math.round(rect(chip).top))).size,
+      heights: [...new Set(chips.map((chip) => rect(chip).height))],
+      inside: chips.every((chip) => rect(chip).left >= row.left && rect(chip).right <= row.right),
+      apart: chips.every((chip, i) => i === 0 || rect(chip).left >= rect(chips[i - 1]!).right),
+      targets: chips.every((chip) => hit(chip, rect(chip).top - 5) && hit(chip, rect(chip).bottom + 5)),
+      type: [...new Set(chips.map((chip) => getComputedStyle(chip).fontSize))],
+      pause: shown('.hm__toggle'),
+      pauseSize: [toggle.width, toggle.height],
+      setNames: shown('.hm__set-name'),
+      // Plain words: no capsule around the row, no line under it, no icon or dot in a name.
+      plain:
+        getComputedStyle(player.querySelector('.hm__bar')!).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+        parseFloat(getComputedStyle(player.querySelector('.hm__bar')!).borderBottomWidth) === 0 &&
+        player.querySelectorAll('.hm__sets svg, .hm__sets [class*="dot"]').length === 0,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  });
+  expect(bar.height).toBe(32);
+  expect(bar.heights).toEqual([32]);
+  expect(bar.under).toBe(16);
+  expect(bar.rows).toBe(1);
+  expect(bar.inside).toBe(true);
+  expect(bar.apart).toBe(true);
+  expect(bar.targets).toBe(true);
+  expect(bar.plain).toBe(true);
+  // The bar follows the player's own width: the names a size up from 432 px, the pause button from 520 px,
+  // the sets' names from 648 px.
+  expect(bar.type).toEqual([bar.width >= 432 ? '15px' : '13px']);
+  expect(bar.pause).toBe(bar.width >= 520);
+  if (bar.pause) expect(bar.pauseSize).toEqual([32, 32]);
+  expect(bar.setNames).toBe(bar.width >= 648);
+  expect(bar.overflow).toBeLessThanOrEqual(0);
 });
 
-test('on a narrow phone the two hero buttons stay inside the side gutters, on one row', async ({ page }) => {
+test('the hero film holds while it waits off screen, and plays again when it comes back', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('load');
+  const player = page.locator('.hero .hm');
+  const paused = () => player.locator('video').evaluate((video: HTMLVideoElement) => video.paused);
+  await expect(player).toHaveAttribute('data-playing', '');
+  expect(await paused()).toBe(false);
+  // Off screen the film holds, and the bar knows it: its button would say "Play the film".
+  await page.locator('footer.footer').scrollIntoViewIfNeeded();
+  await expect.poll(paused).toBe(true);
+  await expect(player).not.toHaveAttribute('data-playing');
+  await expect(player.locator('button[data-toggle]')).toHaveAttribute('aria-label', 'Play the film');
+  // Back on screen it plays by itself again.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(paused).toBe(false);
+  await expect(player).toHaveAttribute('data-playing', '');
+  await expect(player.locator('button[data-toggle]')).toHaveAttribute('aria-label', 'Pause the film');
+});
+
+test('on a narrow phone the hero button stays inside the side gutters, and the chapter bar inside the screen, on one row', async ({ page }) => {
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 740 });
     await page.goto('/');
     const row = await page.evaluate(() => {
-      const [book, watch] = [...document.querySelectorAll('.hero__actions a')].map((a) => a.getBoundingClientRect());
+      const actions = [...document.querySelectorAll('.hero__actions a')].map((a) => a.getBoundingClientRect());
+      const book = actions[0]!;
       const gutter = parseFloat(getComputedStyle(document.querySelector('.hero .container')!).paddingLeft);
-      return { left: book!.left, right: window.innerWidth - watch!.right, gutter, sameRow: Math.abs(book!.top - watch!.top) < 1 };
+      const film = document.querySelector('.hero .hm video')!.getBoundingClientRect();
+      const chips = [...document.querySelectorAll('.hero .hm__chip')].map((chip) => chip.getBoundingClientRect());
+      return {
+        actions: actions.length,
+        left: book.left,
+        right: window.innerWidth - book.right,
+        gutter,
+        // The film runs to 8 px from the screen's edges; its bar never runs past the film.
+        filmLeft: Math.round(film.left),
+        filmRight: Math.round(window.innerWidth - film.right),
+        chips: chips.length,
+        barLeft: chips[0]!.left - film.left,
+        barRight: film.right - chips.at(-1)!.right,
+        sameRow: new Set(chips.map((chip) => Math.round(chip.top))).size === 1,
+        apart: chips.every((chip, i) => i === 0 || chip.left >= chips[i - 1]!.right),
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
     });
-    expect(row.sameRow, `${width}px`).toBe(true);
+    expect(row.actions, `${width}px`).toBe(1);
     expect(row.left, `${width}px`).toBeGreaterThanOrEqual(row.gutter - 0.5);
     expect(row.right, `${width}px`).toBeGreaterThanOrEqual(row.gutter - 0.5);
+    // The one button stands in the middle of the row.
+    expect(Math.abs(row.left - row.right), `${width}px`).toBeLessThanOrEqual(1);
+    expect(row.filmLeft, `${width}px`).toBe(8);
+    expect(row.filmRight, `${width}px`).toBe(8);
+    expect(row.chips, `${width}px`).toBe(5);
+    expect(row.sameRow, `${width}px`).toBe(true);
+    expect(row.apart, `${width}px`).toBe(true);
+    expect(row.barLeft, `${width}px`).toBeGreaterThanOrEqual(0);
+    expect(row.barRight, `${width}px`).toBeGreaterThanOrEqual(0);
+    expect(row.overflow, `${width}px`).toBeLessThanOrEqual(0);
   }
 });
 
@@ -267,15 +367,34 @@ test('on a narrow phone the header fits: brand, booking button and menu inside e
   }
 });
 
-test('on a phone the headline breaks after "Vision AI", one tone to a line', async ({ page, isMobile }) => {
+test('on a phone the headline is two balanced lines, and no word stands alone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The phone headline');
-  const lines = await page.locator('.hero__title').evaluate((title) => {
-    const accent = title.querySelector('span')!.getBoundingClientRect();
-    const range = document.createRange();
-    range.selectNodeContents(title.lastChild!);
-    const rest = [...range.getClientRects()].filter((r) => r.width > 1);
-    return { accentBottom: accent.bottom, restTop: Math.min(...rest.map((r) => r.top)), restLines: new Set(rest.map((r) => Math.round(r.top))).size };
-  });
-  expect(lines.restTop).toBeGreaterThanOrEqual(lines.accentBottom - 8);
-  expect(lines.restLines).toBe(1);
+  for (const width of [320, 360, page.viewportSize()!.width]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('/');
+    const lines = await page.locator('.hero__title').evaluate((title) => {
+      // Every word of the headline with the line it stands on.
+      const words: { word: string; top: number; left: number; right: number }[] = [];
+      const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const match of node.textContent!.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, match.index);
+          range.setEnd(node, match.index + match[0].length);
+          const box = range.getBoundingClientRect();
+          words.push({ word: match[0], top: Math.round(box.top), left: box.left, right: box.right });
+        }
+      }
+      const tops = [...new Set(words.map((w) => w.top))].sort((a, b) => a - b);
+      return tops.map((top) => {
+        const row = words.filter((w) => w.top === top);
+        return { words: row.map((w) => w.word), width: Math.max(...row.map((w) => w.right)) - Math.min(...row.map((w) => w.left)) };
+      });
+    });
+    expect(lines.map((line) => line.words.join(' ')), `${width}px`).toEqual(['Vision AI for', 'restaurant chains.']);
+    for (const line of lines) expect(line.words.length, `${width}px`).toBeGreaterThanOrEqual(2);
+    // Balanced: the shorter line is at least two thirds of the longer one.
+    const [short, long] = lines.map((line) => line.width).sort((a, b) => a - b);
+    expect(short! / long!, `${width}px`).toBeGreaterThanOrEqual(2 / 3);
+  }
 });

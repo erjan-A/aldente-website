@@ -2,12 +2,14 @@ import { expect, test } from './fixtures';
 
 test('a product clip scrolled past before it had loaded still plays by itself later, in a loop and without controls', async ({ page }) => {
   // A slow clip: the visitor reaches it and scrolls on before it starts.
-  await page.route('**/media/tab-line.mp4', async (route) => {
+  await page.route('**/media/tab.mp4', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1200));
     await route.continue();
   });
   await page.goto('/');
-  const clip = page.locator('.walk--line video');
+  // The first order sheet's clip.
+  const clip = page.locator('#tab loop-video video');
+  await expect(clip).toHaveAttribute('src', '/media/tab.mp4');
   await clip.scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -17,11 +19,14 @@ test('a product clip scrolled past before it had loaded still plays by itself la
   expect(await clip.evaluate((video: HTMLVideoElement) => ({ controls: video.controls, loop: video.loop }))).toEqual({ controls: false, loop: true });
 });
 
-test('the "Watch it work" dialog ships with the home page only', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('dialog.watch')).toHaveCount(1);
-  await page.goto('/terms');
-  await expect(page.locator('dialog.watch')).toHaveCount(0);
+test('no page has a "Watch it work" button or ships the watch dialog: the hero film is the demo', async ({ page }) => {
+  // Owner, 2026-11-27: the film in the hero is the demo, so the second "watch" action and its dialog are gone.
+  for (const path of ['/', '/terms']) {
+    await page.goto(path);
+    await expect(page.locator('dialog.watch, watch-dialog'), path).toHaveCount(0);
+    await expect(page.locator('[data-watch]'), path).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Watch it work' }), path).toHaveCount(0);
+  }
 });
 
 test.describe('home page', () => {
@@ -29,65 +34,104 @@ test.describe('home page', () => {
     await page.goto('/');
   });
 
-  test('leads with vision AI for every order and loads without errors', async ({ page }) => {
+  test('leads with vision AI for restaurant chains and loads without errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
     page.on('console', (msg) => msg.type() === 'error' && errors.push(msg.text()));
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vision AI for every order.');
-    // Who the page is for sits in a pill above the headline.
-    await expect(page.locator('.hero .pill')).toHaveText('For restaurant chains');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vision AI for restaurant chains.');
+    // The headline names who the page is for, so no pill stands above it.
+    await expect(page.locator('.hero .pill')).toHaveCount(0);
     await expect(page.locator('.hero .eyebrow')).toHaveCount(0);
+    // Two plain lines under it: what a chain gets.
+    await expect(page.locator('.hero__lead > li')).toHaveText([
+      'More orders at peak, fewer wrong orders, proof for every refund claim.',
+      'Search any store in plain words, and set tasks that run every shift.',
+    ]);
     // On the orange hero the booking button is the dark one: the orange button would vanish into the ground.
     await expect(page.locator('.hero')).toHaveClass(/tone-orange/);
     await expect(page.locator('.hero .btn--dark')).toHaveText(['Book a live demo']);
     await expect(page.locator('.hero__facts')).toHaveCount(0);
-    // The two hero buttons are compact and share one row, on phones too.
-    const [book, watch] = await Promise.all([
-      page.locator('.hero__actions a').nth(0).boundingBox(),
-      page.locator('.hero__actions a').nth(1).boundingBox(),
-    ]);
-    expect(Math.abs(book!.y - watch!.y)).toBeLessThan(1);
+    // One compact button and no second action, on phones too.
+    await expect(page.locator('.hero__actions a')).toHaveCount(1);
+    await expect(page.locator('.hero a')).toHaveCount(1);
+    const book = await page.locator('.hero__actions a').boundingBox();
     expect(book!.height).toBeLessThanOrEqual(48);
     expect(book!.height).toBeGreaterThanOrEqual(44);
     expect(errors).toEqual([]);
   });
 
-  test('"Watch it work" opens the longer clip in a dialog, and closing it stops the clip', async ({ page }) => {
-    await page.locator('.hero').getByRole('link', { name: 'Watch it work' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Aldente in one minute' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.locator('video')).toHaveAttribute('src', '/media/watch.mp4');
-    // The video is not a dead end: the booking sits right under it.
-    await expect(dialog.getByRole('link', { name: 'Book a live demo' })).toHaveAttribute('href', '/demo');
-    // The explainer has sound, and the visitor asked for it with a click: it does not start muted.
-    expect(await dialog.locator('video').evaluate((v: HTMLVideoElement) => v.muted)).toBe(false);
-    await expect(page).toHaveURL(/\/$/);
-    await dialog.getByRole('button', { name: 'Close' }).click();
-    await expect(dialog).toBeHidden();
-    expect(await page.locator('watch-dialog video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  test('plays the hero film by itself: one film without controls, and a bar of two sets under it', async ({ page }) => {
+    const player = page.locator('film-chapters.hm');
+    const film = player.locator('video');
+    await expect(player).toHaveAttribute('data-playing', '');
+    // One film: the footage alone, with its text alternative.
+    await expect(film).toHaveCount(1);
+    await expect(film).toHaveAttribute('src', '/media/film-stage.mp4');
+    await expect(film).toHaveAttribute('aria-label', /^Aldente at work, product by product/);
+    // The script does the playing, so the film loses its controls.
+    await expect(film).not.toHaveAttribute('controls');
+    expect(await film.evaluate((video: HTMLVideoElement) => ({ paused: video.paused, muted: video.muted, loop: video.loop }))).toEqual({
+      paused: false,
+      muted: true,
+      loop: true,
+    });
+    // The bar: two sets, every order and every shift. The developer product is not in the film.
+    await expect(player.getByRole('group', { name: 'Every order' }).getByRole('button')).toHaveText(['Tab', 'Verify', 'Dispute']);
+    await expect(player.getByRole('group', { name: 'Every shift' }).getByRole('button')).toHaveText(['Search', 'Playbooks']);
+    await expect(player).not.toContainText(/MCP|API/);
+    // No words under the film: the bar names the chapters.
+    await expect(page.locator('.hm figcaption')).toHaveCount(0);
   });
 
-  test('plays the hero clips by themselves and switches between Tab, Verify and Dispute, by click and by arrow key', async ({ page }) => {
-    const tabs = page.getByRole('tablist', { name: 'Product views' });
-    await expect(page.locator('media-tabs')).toHaveAttribute('data-playing', '');
-    // Aldente Tab leads: its clip is the one showing when the page opens.
-    const first = page.getByRole('tabpanel', { name: 'Tab', exact: true });
-    await expect(first).toBeVisible();
-    await expect(first.locator('video')).toHaveAttribute('src', '/media/tab.mp4');
-    await expect(first.locator('video')).toHaveAttribute('aria-label', /overhead camera/);
-    // The script does the playing, so the clip loses its controls.
-    await expect(first.locator('video')).not.toHaveAttribute('controls');
-    await tabs.getByRole('tab', { name: 'Verify' }).click();
-    // A pick ends the autoplay.
-    await expect(page.locator('media-tabs')).not.toHaveAttribute('data-playing');
-    // No words under the clips: each clip carries its own name.
-    await expect(page.getByRole('tabpanel', { name: 'Verify' }).locator('video')).toHaveAttribute('src', '/media/verify.mp4');
-    await expect(page.locator('.hm figcaption')).toHaveCount(0);
-    await expect(first).toBeHidden();
-    await page.keyboard.press('ArrowRight');
-    await expect(tabs.getByRole('tab', { name: 'Dispute' })).toBeFocused();
-    await expect(page.getByRole('tabpanel', { name: 'Dispute' }).locator('video')).toHaveAttribute('aria-label', /refund claim/);
+  test('a chapter name jumps the hero film to its chapter and marks it: by click and by keyboard', async ({ page, browserName }) => {
+    const player = page.locator('film-chapters.hm');
+    const chapter = (name: string) => player.getByRole('button', { name, exact: true });
+    const at = () => player.locator('video').evaluate((video: HTMLVideoElement) => video.currentTime);
+    await expect(player).toHaveAttribute('data-playing', '');
+    // A click on a name jumps the film to that chapter and marks it, and the film keeps playing.
+    await chapter('Verify').click();
+    await expect.poll(at).toBeGreaterThanOrEqual(9.7);
+    expect(await at()).toBeLessThan(16.2);
+    await expect(chapter('Verify')).toHaveAttribute('aria-current', 'true');
+    await expect(player.locator('button[aria-current]')).toHaveCount(1);
+    await expect(player).toHaveAttribute('data-playing', '');
+    // The keyboard does the same: the next name takes focus and Enter picks it.
+    // (Safari moves to buttons and links with Option+Tab unless the visitor turned full keyboard access on.)
+    await chapter('Verify').focus();
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+    await expect(chapter('Dispute')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(at).toBeGreaterThanOrEqual(16.2);
+    expect(await at()).toBeLessThan(21.9);
+    await expect(chapter('Dispute')).toHaveAttribute('aria-current', 'true');
+    await expect(player.locator('button[aria-current]')).toHaveCount(1);
+  });
+
+  test('the visitor can pause the hero film: from its button on a wide player, from the footage on a phone', async ({ page, isMobile }) => {
+    const player = page.locator('film-chapters.hm');
+    const film = player.locator('video');
+    const toggle = player.locator('button[data-toggle]');
+    const paused = () => film.evaluate((video: HTMLVideoElement) => video.paused);
+    await expect(player).toHaveAttribute('data-playing', '');
+    if (isMobile) {
+      // A narrow player has no pause button: a tap on the footage is the pause.
+      await expect(toggle).toBeHidden();
+      await film.click();
+    } else {
+      // One button at the end of the row pauses the film; its name says what a press will do.
+      await expect(toggle).toHaveAccessibleName('Pause the film');
+      await toggle.click();
+      await expect(toggle).toHaveAccessibleName('Play the film');
+    }
+    await expect.poll(paused).toBe(true);
+    await expect(player).not.toHaveAttribute('data-playing');
+    if (!isMobile) {
+      // The same button plays it again.
+      await toggle.click();
+      await expect.poll(paused).toBe(false);
+      await expect(toggle).toHaveAccessibleName('Pause the film');
+    }
   });
 
   test('draws the ember glow behind the hero, under the content and out of the way of clicks', async ({ page }) => {
@@ -118,28 +162,14 @@ test.describe('home page', () => {
     await band.getByRole('link', { name: 'Book a live demo' }).click({ trial: true });
   });
 
-  test('shows the whole frame of each hero clip, on phones too: nothing is cut off', async ({ page }) => {
-    const video = page.locator('.hm__view:not([hidden]) video');
+  test('shows the whole frame of the hero film, on phones too: nothing is cut off', async ({ page }) => {
+    const video = page.locator('.hero .hm__clip video');
     const box = (await video.boundingBox())!;
-    // The clips are 1280 × 658; the box keeps that shape, so no side of the product screen is cropped.
+    // The film is 1280 × 658; the box keeps that shape, so no side of a product screen is cropped.
     expect(Math.abs(box.width / box.height - 1280 / 658)).toBeLessThan(0.02);
     expect(await video.evaluate((v) => getComputedStyle(v).objectFit)).toBe('contain');
-  });
-
-  test('on a phone, "Watch it work" opens as a short card, not a full-height sheet', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'The dialog’s phone layout');
-    await page.locator('.hero').getByRole('link', { name: 'Watch it work' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Aldente in one minute' });
-    await expect(dialog).toBeVisible();
-    const [box, close, video] = await Promise.all([
-      dialog.boundingBox(),
-      dialog.getByRole('button', { name: 'Close' }).boundingBox(),
-      dialog.locator('video').boundingBox(),
-    ]);
-    // The clip is wide, so the card is short: the close button keeps its own size and the video its shape.
-    expect(close!.height).toBeLessThanOrEqual(44);
-    expect(Math.round((video!.width / video!.height) * 100)).toBe(Math.round((16 / 9) * 100));
-    expect(box!.height).toBeLessThan(video!.height + 200);
+    // Nothing is drawn over the footage: no card and no caption stands on it.
+    await expect(page.locator('.hero .hm__clip > :not(video)')).toHaveCount(0);
   });
 
   test('the clip worker answers a byte-range request with that part of the file', async ({ page, request }) => {
@@ -167,7 +197,9 @@ test.describe('home page', () => {
   });
 
   test('serves the clips small enough to start at once', async ({ request }) => {
-    for (const clip of ['verify', 'dispute', 'tab', 'watch', 'tab-line', 'verify-station']) {
+    // The clips the pages play (the hero film, one per order sheet, Aldo, Aldente MCP/API in two cuts), then
+    // the ones the build still ships.
+    for (const clip of ['film-stage', 'tab', 'verify', 'dispute', 'aldo-chat', 'mcp-api', 'mcp-api-tall', 'watch', 'tab-line', 'verify-station']) {
       const response = await request.head(`/media/${clip}.mp4`);
       expect(response.status(), clip).toBe(200);
       expect(Number(response.headers()['content-length']), clip).toBeLessThan(3_000_000);
@@ -207,10 +239,13 @@ test.describe('home page', () => {
         ground: getComputedStyle(el).backgroundColor + getComputedStyle(el).backgroundImage,
       })),
     );
-    expect(read.map((r) => r.id)).toEqual(['hero', 'logos', 'products', 'integrations', 'results', 'faq', 'cta']);
+    // Three chapters, one per product set: every order (Tab, Verify, Dispute), Aldo, Aldente MCP/API.
+    expect(read.map((r) => r.id)).toEqual(['hero', 'logos', 'products', 'aldo', 'mcp-api', 'integrations', 'results', 'faq', 'cta']);
     expect(read.map((r) => r.tone)).toEqual([
       'tone-orange',
       'tone-surface',
+      'tone-dark',
+      'tone-paper',
       'tone-dark',
       'tone-surface',
       'tone-paper',
@@ -233,7 +268,7 @@ test.describe('home page', () => {
   });
 
   test('names each section above its title', async ({ page }) => {
-    await expect(page.locator('main .head .pill')).toHaveText(['Products', 'Integrations', 'Customer results', 'FAQ']);
+    await expect(page.locator('main .head .pill')).toHaveText(['Every order', 'Aldo', 'Aldente MCP/API', 'Integrations', 'Customer results', 'FAQ']);
   });
 
   test('shows one result per lead product and three quotes', async ({ page }) => {
@@ -332,68 +367,124 @@ test.describe('home page', () => {
   });
 });
 
-test.describe('products section', () => {
-  const names = ['Tab', 'Verify', 'Dispute', 'Playbooks'];
-
+test.describe('product chapters', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
   });
 
-  test('lists all four products, and marks the one being read as you scroll', async ({ page }) => {
-    const toc = page.getByRole('navigation', { name: 'Products' });
-    await expect(toc.locator('.toc__name')).toHaveText(names);
-    for (const id of ['dispute', 'playbooks', 'verify']) {
-      await page.locator(`#${id} h3`).scrollIntoViewIfNeeded();
-      await page.evaluate((target) => {
-        const top = document.getElementById(target)!.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: top - window.innerHeight * 0.3, behavior: 'instant' });
-      }, id);
-      await expect(toc.locator('a[aria-current]')).toHaveAttribute('href', `#${id}`);
-    }
+  test('every order: one sheet per product, each with its clip, three features, its figure and one link to its page', async ({ page }) => {
+    const sheets = page.locator('#products article.sheet');
+    expect(await sheets.evaluateAll((els) => els.map((el) => el.id))).toEqual(['tab', 'verify', 'dispute']);
+    await expect(sheets.locator('h3')).toHaveText(['Orders rung up while staff build them.', 'Every order checked before pickup.', 'Every refund claim answered with proof.']);
+    await expect(sheets.locator('.pill')).toHaveText(['Aldente Tab', 'Aldente Verify', 'Aldente Dispute']);
+    expect(await sheets.locator('video').evaluateAll((videos) => videos.map((video) => video.getAttribute('src')))).toEqual([
+      '/media/tab.mp4',
+      '/media/verify.mp4',
+      '/media/dispute.mp4',
+    ]);
+    for (const id of ['tab', 'verify', 'dispute']) await expect(page.locator(`#${id} .features > li`), id).toHaveCount(3);
+    // The measured numbers, the same as in the customer results lower on the page.
+    await expect(sheets.locator('.sheet__foot b')).toHaveText(['8%', '87%', '1–2 hours']);
+    // One link a sheet, to the product's own page; no booking button in the chapter.
+    const links = await sheets.locator('a').evaluateAll((as) => as.map((a) => [a.textContent!.trim(), a.getAttribute('href')]));
+    expect(links).toEqual([
+      ['See Aldente Tab', '/tab'],
+      ['See Aldente Verify', '/order-verification'],
+      ['See Aldente Dispute', '/order-verification#dispute'],
+    ]);
   });
 
-  test('a contents link jumps to its product and sets the address', async ({ page }) => {
-    const toc = page.getByRole('navigation', { name: 'Products' });
-    await page.locator('#products').scrollIntoViewIfNeeded();
-    await toc.getByRole('link', { name: /^Tab/ }).click();
-    await expect(page).toHaveURL(/#tab$/);
-    await expect(page.locator('#tab h3')).toBeInViewport();
-    await expect(toc.locator('a[aria-current]')).toHaveAttribute('href', '#tab');
+  test('Aldo and Aldente MCP/API are chapters of their own: one sheet each, with its clip and one action', async ({ page }) => {
+    const aldo = page.locator('#aldo');
+    await expect(aldo.locator('.sheet')).toHaveCount(1);
+    await expect(aldo.getByRole('heading', { level: 2 })).toHaveText('Aldo, your chief of staff. Always on, never blinking.');
+    await expect(aldo.locator('.features b')).toHaveText(['Search', 'Playbooks']);
+    await expect(aldo.locator('video')).toHaveAttribute('src', '/media/aldo-chat.mp4');
+    expect(await aldo.locator('a').evaluateAll((as) => as.map((a) => [a.textContent!.trim(), a.getAttribute('href')]))).toEqual([['See Aldo', '/playbooks']]);
+
+    const api = page.locator('#mcp-api');
+    await expect(api.locator('.sheet')).toHaveCount(1);
+    await expect(api.getByRole('heading', { level: 2 })).toHaveText('Give your software and AI agents eyes in every store. By webhook, API call or MCP.');
+    // Two cuts of one clip, and the screen shows one of them: the wide cut, or the stacked cut on a phone.
+    const cuts = api.locator('video');
+    expect(await cuts.evaluateAll((videos) => videos.map((video) => video.getAttribute('src')))).toEqual(['/media/mcp-api.mp4', '/media/mcp-api-tall.mp4']);
+    const shown = await cuts.evaluateAll((videos) => videos.filter((video) => video.getBoundingClientRect().width > 0).map((video) => video.getAttribute('src')));
+    expect(shown).toEqual([page.viewportSize()!.width < 640 ? '/media/mcp-api-tall.mp4' : '/media/mcp-api.mp4']);
+    // The developer product's action asks for access; it is counted as a partner request.
+    expect(await api.locator('a').evaluateAll((as) => as.map((a) => [a.textContent!.trim(), a.getAttribute('href')]))).toEqual([
+      ['Get MCP/API access', '/demo?utm_medium=partner'],
+    ]);
   });
 
-  test('keeps the contents list in view: beside the blocks on desktop, a chip row under the header on phones', async ({ page, isMobile }) => {
-    await page.evaluate(() => {
-      const top = document.getElementById('tab')!.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top, behavior: 'instant' });
+  test('has no contents list beside the products: the page scrolls through the sheets', async ({ page }) => {
+    // The product tour's sticky contents list (Tab, Verify, Dispute, Playbooks) left with the tour.
+    await expect(page.locator('toc-spy, .tour, .tour__toc')).toHaveCount(0);
+    await expect(page.locator('main').getByRole('navigation', { name: 'Products' })).toHaveCount(0);
+    await expect(page.locator('article.block')).toHaveCount(0);
+  });
+
+  for (const id of ['tab', 'verify', 'dispute', 'aldo', 'mcp-api']) {
+    test(`#${id}: its clip plays by itself while its sheet is on screen, without controls, and holds when it leaves`, async ({ page }) => {
+      // The one cut of the clip that this screen shows.
+      const clip = page.locator(`#${id} loop-video video`).filter({ visible: true });
+      await expect(clip).toHaveCount(1);
+      await clip.evaluate((video) => {
+        const box = video.getBoundingClientRect();
+        window.scrollTo({ top: box.top + window.scrollY - (window.innerHeight - box.height) / 2, behavior: 'instant' });
+      });
+      await expect.poll(() => clip.evaluate((video: HTMLVideoElement) => !video.paused && video.currentTime > 0), { timeout: 15_000 }).toBe(true);
+      expect(await clip.evaluate((video: HTMLVideoElement) => ({ controls: video.controls, loop: video.loop, muted: video.muted }))).toEqual({
+        controls: false,
+        loop: true,
+        muted: true,
+      });
+      // Off screen nothing plays: back at the top of the page, the clip has stopped.
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await expect.poll(() => clip.evaluate((video: HTMLVideoElement) => video.paused), { timeout: 15_000 }).toBe(true);
     });
-    const toc = page.locator('.tour__toc');
-    await expect(toc).toBeInViewport();
-    const box = (await toc.boundingBox())!;
-    const header = (await page.locator('.header').boundingBox())!;
+  }
+
+  test('the header’s Aldente MCP/API link jumps to its chapter and sets the address', async ({ page, isMobile }) => {
     if (isMobile) {
-      expect(Math.round(box.y)).toBe(Math.round(header.y + header.height));
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(overflow).toBeLessThanOrEqual(0);
+      await page.getByRole('button', { name: 'Menu' }).click();
+      await page.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: /^Aldente MCP\/API/ }).click();
     } else {
-      expect(box.y).toBeGreaterThan(header.height);
-      expect(box.width).toBeLessThan(300);
+      const nav = page.getByRole('navigation', { name: 'Main' });
+      await nav.getByRole('button', { name: 'Products' }).click();
+      await nav.getByRole('link', { name: /^Aldente MCP\/API/ }).click();
     }
+    await expect(page).toHaveURL(/\/#mcp-api$/);
+    const title = page.locator('#mcp-api-title');
+    await expect(title).toBeInViewport();
+    // The chapter stops under the sticky header, not behind it.
+    await expect
+      .poll(async () => {
+        const [section, header] = await Promise.all([page.locator('#mcp-api').boundingBox(), page.locator('.header').boundingBox()]);
+        return Math.round(section!.y - (header!.y + header!.height));
+      })
+      .toBeGreaterThanOrEqual(0);
+    // A link to a part of the home page marks nothing as the current page.
+    await expect(page.locator('.header [aria-current]')).toHaveCount(0);
   });
 
-  test('works with the keyboard: every contents link takes focus and shows it', async ({ page, isMobile }) => {
+  test('works with the keyboard: each sheet’s clip and its link take focus in the page’s order and show it', async ({ page, isMobile, browserName }) => {
     test.skip(isMobile, 'Tab order is checked once, on desktop.');
-    const links = page.getByRole('navigation', { name: 'Products' }).getByRole('link');
-    await links.first().focus();
-    for (let i = 0; i < names.length; i++) {
-      await expect(links.nth(i)).toBeFocused();
-      expect(await links.nth(i).evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
-      await page.keyboard.press('Tab');
+    // Where the focus stands: the chapter, the element, and whether it shows a focus ring.
+    const where = () =>
+      page.evaluate(() => {
+        const el = document.activeElement!;
+        const chapter = el.closest('#tab, #verify, #dispute, #aldo, #mcp-api');
+        return `${chapter?.id} ${el.tagName.toLowerCase()} ${getComputedStyle(el).outlineStyle === 'none' ? 'no ring' : 'ring'}`;
+      });
+    // Safari moves to links with Option+Tab unless the visitor turned full keyboard access on.
+    const next = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    await page.locator('#tab video').focus();
+    const stops: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      stops.push(await where());
+      await page.keyboard.press(next);
     }
-  });
-
-  test('each product block links to its page', async ({ page }) => {
-    const hrefs = await page.locator('article.block a.btn:not(.btn--primary)').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
-    expect(hrefs).toEqual(['/tab', '/order-verification', '/order-verification#dispute', '/playbooks']);
+    expect(stops).toEqual(['tab', 'verify', 'dispute', 'aldo', 'mcp-api'].flatMap((id) => [`${id} video ring`, `${id} a ring`]));
   });
 });
 
@@ -581,7 +672,8 @@ test.describe('product and solution heroes', () => {
 
   test('/playbooks: Slack first, then a Playbook with its camera frame, then what the cameras read', async ({ page }) => {
     await page.goto('/playbooks');
-    await expect(page.locator('.page-hero .pill')).toHaveText('Aldente Playbooks');
+    // v2: the product is Aldo, with two functions, Search and Playbooks.
+    await expect(page.locator('.page-hero .pill')).toHaveText('Aldo');
     // One sentence per heading, like the other product pages: not two clipped ones.
     await expect(page.locator('#playbooks-title')).toHaveText('Say it once, and it becomes a Playbook.');
     const order = await page.locator('main > section, main > aldo-demo, main section').evaluateAll((els) => els.map((el) => el.id).filter(Boolean));

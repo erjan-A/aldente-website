@@ -126,7 +126,6 @@ describe('design system', () => {
       'components/pricing/PlanGrid.astro .plan': 'plan cards share their rows through subgrid',
       'components/pricing/PlanGrid.astro .aldo-incl': 'a strip whose padding lines up with the plan cards above it',
       'components/home/CaseStudy.astro .case__quote': 'a two-column grid',
-      'pages/playbooks.astro .abilities__grid': 'a ruled grid of cells, not a card',
     };
     const found = files
       .filter((f) => isLayout(f.name))

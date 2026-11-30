@@ -36,7 +36,7 @@ const {
   asker = { role: 'District manager', initials: 'DM', color: '#2b6cb0' },
   title = 'Ask once.',
   muted = 'Aldo handles it every shift.',
-  lead = 'A Playbook is a saved task: what to check, when to run, and where to send the result. Say it in a sentence, or say it out loud. Aldo confirms the details and starts working.',
+  lead = 'A Playbook is a saved task: what to check, when to run, and where to send the result.',
 } = Astro.props;
 const playbooks: Playbook[] = filterByTeam(PLAYBOOKS, team).filter((p) => !exclude.includes(p.id));
 // The links to the solution pages belong on the overview (/playbooks), not on a solution page itself.
@@ -224,13 +224,10 @@ const steps = graphSteps(first);
     background: var(--card);
     text-align: left;
     cursor: pointer;
-    transition:
-      transform 0.2s var(--ease-out),
-      border-color 0.2s ease;
+    transition: border-color 0.2s ease;
   }
 
   .pb__item:hover {
-    transform: translateY(-3px);
     border-color: var(--paper-ink);
   }
 

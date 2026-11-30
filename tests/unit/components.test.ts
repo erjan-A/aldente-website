@@ -142,60 +142,76 @@ describe('Playbooks', () => {
 });
 
 describe('Home hero and CTA band', () => {
-  it('Hero: the audience, the vision AI claim, book or watch first, what the demo is, and the product panel', async () => {
+  it('Hero: the vision AI claim for restaurant chains, and one action: book a live demo', async () => {
     const { default: Hero } = await import('../../src/components/home/Hero.astro');
     const html = await container.renderToString(Hero);
     const doc = parse(html);
     const h1 = doc.querySelector('h1')!;
-    expect(h1.previousElementSibling?.textContent).toBe('For restaurant chains');
-    expect(h1.textContent).toBe('Vision AI for every order.');
+    // The headline names the audience, so no pill stands above it.
+    expect(h1.textContent).toBe('Vision AI for restaurant chains.');
     expect(h1.querySelector('span')?.textContent).toBe('Vision AI');
-    // No number in the headline: three products share it.
+    expect(h1.previousElementSibling).toBeNull();
+    expect(doc.querySelector('.hero__copy .pill')).toBeNull();
+    // No number in the headline: the products share it.
     expect(h1.textContent).not.toMatch(/\d/);
+    // One compact button and nothing under it: the film beside it is the demo, so nothing says "watch".
     const actions = [...doc.querySelectorAll('.hero__actions a')];
-    expect(actions.map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
-      ['Book a live demo', '/demo'],
-      ['Watch it work', '/media/watch.mp4'],
-    ]);
-    expect(actions[1]!.hasAttribute('data-watch')).toBe(true);
-    // Two compact buttons and nothing under them: the footage follows at once.
+    expect(actions.map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([['Book a live demo', '/demo']]);
     expect(actions.every((a) => a.classList.contains('btn--sm'))).toBe(true);
+    expect(doc.querySelector('[data-watch]')).toBeNull();
+    expect(html).not.toContain('Watch it work');
+    expect(html).not.toContain('/media/watch.mp4');
     expect(doc.querySelector('.hero__facts')).toBeNull();
     expect(html).not.toContain('500 ms');
     expect(html).not.toContain('Chief of Staff');
   });
 
-  it('HeroMedia: three clips (Tab, Verify, Dispute) as tabs; Tab shows first, and each plays for its own length', async () => {
+  it('HeroMedia: one film with a chapter bar in two sets (every order, every shift) and one pause button', async () => {
     const { default: HeroMedia } = await import('../../src/components/home/HeroMedia.astro');
+    const { FILM_CHAPTERS } = await import('../../src/data/film');
     const html = await container.renderToString(HeroMedia);
     const doc = parse(html);
-    expect(doc.querySelector('media-tabs')?.getAttribute('data-autoplay')).toBe('14800');
-    const tabs = [...doc.querySelectorAll('[role="tab"]')];
-    expect(tabs.map((t) => t.textContent?.trim())).toEqual(['Tab', 'Verify', 'Dispute']);
-    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
-    const panels = [...doc.querySelectorAll('[role="tabpanel"]')];
-    expect(panels.map((p) => p.hasAttribute('hidden'))).toEqual([false, true, true]);
-    expect(panels.map((p) => p.getAttribute('data-duration'))).toEqual(['14800', '20000', '10800']);
-    // The tabs come before the views they switch. No words sit under a clip: each one carries its own name.
-    expect(doc.querySelector('[role="tablist"]')!.compareDocumentPosition(panels[0]!) & 4).toBe(4);
+    const player = doc.querySelector('film-chapters')!;
+    // One film, not a clip per tab: the old tabs are gone.
+    expect(doc.querySelector('media-tabs')).toBeNull();
+    expect(doc.querySelectorAll('[role="tab"], [role="tablist"], [role="tabpanel"]')).toHaveLength(0);
+    const videos = [...player.querySelectorAll('video')];
+    expect(videos.map((v) => v.getAttribute('src'))).toEqual(['/media/film-stage.mp4']);
+    // The film works without the script: controls, a poster, a text alternative, silent and inline.
+    for (const attr of ['controls', 'muted', 'loop', 'playsinline', 'poster', 'aria-label']) expect(videos[0]!.hasAttribute(attr), attr).toBe(true);
+    expect(videos[0]!.getAttribute('preload')).toBe('metadata');
+    expect(videos[0]!.getAttribute('aria-label')).toMatch(/^Aldente at work, product by product\./);
+    // The bar: two named sets, the order products, then what a chain does on every shift.
+    const sets = [...player.querySelectorAll('.hm__bar [role="group"]')];
+    expect(sets.map((set) => doc.getElementById(set.getAttribute('aria-labelledby')!)?.textContent?.trim())).toEqual(['Every order', 'Every shift']);
+    expect(sets.map((set) => [...set.querySelectorAll('button')].map((chip) => chip.textContent?.trim()))).toEqual([
+      ['Tab', 'Verify', 'Dispute'],
+      ['Search', 'Playbooks'],
+    ]);
+    // Each name is a button that carries its chapter's seconds; the chapters follow one another without a gap.
+    const chips = [...player.querySelectorAll('.hm__sets button')];
+    expect(chips.every((chip) => chip.getAttribute('type') === 'button')).toBe(true);
+    expect(chips.map((chip) => [Number(chip.getAttribute('data-from')), Number(chip.getAttribute('data-until'))])).toEqual(
+      FILM_CHAPTERS.map((chapter) => [chapter.from, chapter.until]),
+    );
+    for (const [i, chip] of chips.entries()) {
+      if (i > 0) expect(chip.getAttribute('data-from'), chip.textContent ?? '').toBe(chips[i - 1]!.getAttribute('data-until'));
+    }
+    // One button pauses the film and plays it again; its name says what a press will do.
+    const toggles = [...player.querySelectorAll('button[data-toggle]')];
+    expect(toggles).toHaveLength(1);
+    expect(toggles[0]!.getAttribute('aria-label')).toBe('Play the film');
+    expect(toggles[0]!.getAttribute('data-label-pause')).toBe('Pause the film');
+    expect(toggles[0]!.querySelectorAll('svg')).toHaveLength(2);
+    // The bar is plain words: no icon in a chapter name, no card on the footage, no caption under it.
+    expect(player.querySelector('.hm__sets svg')).toBeNull();
+    expect(player.querySelector('.card')).toBeNull();
     expect(doc.querySelector('figcaption')).toBeNull();
+    // The developer product has its own chapter lower on the page: it is not in the film or its bar.
+    expect(html).not.toMatch(/MCP|API/);
     expect(html).not.toMatch(/[Cc]oncept|[Ss]ample|generated footage/);
     // Nor does a caption insist that footage is real: that plants the doubt it answers.
     expect(html).not.toMatch(/\breal\b/i);
-    for (const [i, tab] of tabs.entries()) {
-      expect(tab.getAttribute('aria-controls')).toBe(panels[i]!.id);
-      expect(panels[i]!.getAttribute('aria-labelledby')).toBe(tab.id);
-    }
-    const videos = panels.map((p) => p.querySelector('video')!);
-    expect(videos.map((v) => v.getAttribute('src'))).toEqual(['/media/tab.mp4', '/media/verify.mp4', '/media/dispute.mp4']);
-    // Each clip works without the script: controls, a poster, a text alternative, silent and inline.
-    for (const video of videos) {
-      for (const attr of ['controls', 'muted', 'loop', 'playsinline', 'poster', 'aria-label']) expect(video.hasAttribute(attr), attr).toBe(true);
-    }
-    expect(videos.map((v) => v.getAttribute('preload'))).toEqual(['metadata', 'none', 'none']);
-    expect(videos[0]!.getAttribute('aria-label')).toMatch(/^Aldente Tab: an overhead camera/);
-    // The Verify clip: the receipt is read, then each item is checked on its way into the bag.
-    expect(videos[1]!.getAttribute('aria-label')).toMatch(/^Aldente Verify at a packing station: the camera reads the receipt/);
     expect(html).not.toMatch(/[Rr]eversed|won back|Won back/);
   });
 
@@ -239,19 +255,21 @@ describe('Home hero and CTA band', () => {
     expect(cards[0]!.querySelector('figcaption')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(/^VP of Operations\s*Fast-casual bowl chain/);
   });
 
-  it('Hero: who it is for in a pill with an icon, then one plain line per product, without icons', async () => {
+  it('Hero: two plain lines under the headline, what a chain gets, without icons or product names', async () => {
     const { default: Hero } = await import('../../src/components/home/Hero.astro');
     const doc = parse(await container.renderToString(Hero));
-    const pill = doc.querySelector('.hero__copy .pill')!;
-    expect(pill.textContent?.trim()).toBe('For restaurant chains');
-    expect(pill.querySelector('svg')).not.toBeNull();
     const lines = [...doc.querySelectorAll('.hero__lead > li')];
     expect(lines.map((li) => li.textContent?.trim())).toEqual([
-      'Ring up orders while staff build them.',
-      'Check every order before pickup.',
-      'Answer every refund claim with proof.',
+      'More orders at peak, fewer wrong orders, proof for every refund claim.',
+      'Search any store in plain words, and set tasks that run every shift.',
     ]);
     expect(doc.querySelector('.hero__lead svg')).toBeNull();
+    // The second line names search and tasks, not Aldo; the developer product stays out of the hero.
+    const copy = doc.querySelector('.hero__copy')!.textContent ?? '';
+    expect(copy).not.toMatch(/\bAldo\b/);
+    expect(copy).not.toMatch(/MCP|API/);
+    // The film stands in the hero, after the words.
+    expect(doc.querySelector('.hero__copy')!.compareDocumentPosition(doc.querySelector('.hero film-chapters')!) & 4).toBe(4);
   });
 
   it('Cta: one action, "Book a live demo", and nothing under it', async () => {
@@ -324,133 +342,6 @@ describe('Home sections consistency', () => {
   it('builds card-like blocks from the shared Card', async () => {
     const analytics = parse(await container.renderToString(Analytics, { props: { title: 'What the cameras read' } }));
     expect(analytics.querySelectorAll('.cams > li.cam')).toHaveLength(4);
-  });
-
-  it('ProductTour: all four products in one contents list, each with the same block', async () => {
-    const html = await container.renderToString(ProductTour);
-    const doc = parse(html);
-    expect(doc.querySelector('section')?.id).toBe('products');
-    const nav = doc.querySelector('toc-spy nav[aria-label="Products"]')!;
-    expect(nav.querySelector('.toc__label')).toBeNull();
-    const links = [...nav.querySelectorAll('a')];
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#tab', '#verify', '#dispute', '#playbooks']);
-    expect(links.map((a) => a.querySelector('.toc__name')?.textContent)).toEqual(['Tab', 'Verify', 'Dispute', 'Playbooks']);
-    expect(links.map((a) => a.querySelector('.toc__does')?.textContent)).toEqual([
-      'Line ring-up',
-      'Order check',
-      'Refund evidence',
-      'Checks in Slack',
-    ]);
-    expect(links.every((a) => a.getAttribute('data-track') === 'TOC click')).toBe(true);
-    // The section title names what the products do with an order, not the hardware.
-    expect(doc.querySelector('h2')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Rung up, checked, proven. What vision AI does with every order.');
-    expect(doc.body.textContent).not.toMatch(/tablet/i);
-    const blocks = [...doc.querySelectorAll('article.block')];
-    expect(blocks.map((b) => b.id)).toEqual(['tab', 'verify', 'dispute', 'playbooks']);
-    // Tab rings up the order and tracks the ingredient boxes on the line; its scene shows the box that runs low.
-    expect([...doc.querySelectorAll('#tab .block__feature b')].map((b) => b.textContent)).toEqual([
-      'No keying at the register',
-      'Ingredient box tracking',
-      'Any POS, any hardware',
-    ]);
-    // No feature line repeats its own title or the sentence above the list.
-    const features = [...doc.querySelectorAll('.block__feature')].map((f) => [f.querySelector('b')!.textContent!, f.querySelector('span')!.textContent!]);
-    for (const [title, line] of features) expect(line.toLowerCase(), title).not.toContain(title.toLowerCase());
-    expect(doc.querySelector('#dispute .block__text')?.textContent).toBe(
-      'Delivery apps charge the store for refund claims, right or wrong. Aldente Dispute builds the evidence pack for each claim.',
-    );
-    // The contents list under the title already says what is in the section: no lead repeats it.
-    expect(doc.querySelector('.tour .head__lead')).toBeNull();
-    // Tab's panel plays the walkthrough: the serving line, the camera and the register filling in.
-    const walk = doc.querySelector('#tab loop-video video')!;
-    expect(walk.getAttribute('src')).toBe('/media/tab-line.mp4');
-    // Under the line, the product's own screen in our style, in step with the clip: three boxes, then the steam table.
-    const screen = doc.querySelector('#tab loop-video .reg')!;
-    expect([...screen.querySelectorAll('.reg__head b')].map((b) => b.textContent)).toEqual(['Boxes on the line', 'Steam table']);
-    const boxes = [...screen.querySelectorAll('.reg__box')];
-    expect(boxes.map((box) => box.querySelector('.reg__id b')?.textContent)).toEqual(['#4401', '#4402', '#4403']);
-    // Each box enters, fills and is paid at the second the clip's own screen shows it (read off the clip).
-    const cues = (box: Element) => [...box.querySelectorAll('.reg__items li')].map((li) => [li.textContent?.trim(), li.getAttribute('data-at')]);
-    const states = (box: Element) => [...box.querySelectorAll('.reg__state i')].map((i) => [i.textContent?.trim(), i.getAttribute('data-at'), i.getAttribute('data-until')]);
-    expect(boxes.map((box) => box.querySelector('.reg__in')?.getAttribute('data-at') ?? null)).toEqual([null, '3', '7']);
-    expect(cues(boxes[0]!)).toEqual([['Chow mein', '2.5'], ['Sesame chicken', '5'], ['Beef broccoli', '7']]);
-    expect(states(boxes[0]!)).toEqual([['Filling', '0', '10.5'], ['Ready to pay', '10.5', '13.5'], ['Paid', '13.5', null]]);
-    expect(cues(boxes[1]!)).toEqual([['Fried rice', '5'], ['Kung pao', '11']]);
-    expect(states(boxes[1]!)).toEqual([['Filling', '3', '7.5'], ['Waiting', '7.5', '11'], ['Filling', '11', '14.5'], ['Ready to pay', '14.5', null]]);
-    expect(cues(boxes[2]!)).toEqual([['Fried rice', '10'], ['Chow mein', '12'], ['Beef broccoli', '15']]);
-    expect(states(boxes[2]!)).toEqual([['Filling', '7', null]]);
-    // The pan the second box waits for runs out and is refilled at the same seconds.
-    expect([...screen.querySelectorAll('.reg__swap .reg__level')].map((l) => [l.querySelector('i')?.textContent, l.getAttribute('data-at'), l.getAttribute('data-until')])).toEqual([
-      ['Low', '0', '7.5'],
-      ['Refill now', '7.5', '11'],
-      ['In stock', '11', null],
-    ]);
-    expect(screen.querySelectorAll('.reg__pans > li')).toHaveLength(3);
-    // No counts beside the two labels, and every pan shows how full it is as a bar.
-    expect([...screen.querySelectorAll('.reg__head')].every((head) => head.children.length === 1)).toBe(true);
-    expect(screen.querySelectorAll('.reg__pans .reg__bar').length).toBeGreaterThanOrEqual(3);
-    // No headline inside the panel: the block's own title says it.
-    expect(doc.querySelector('#tab .block__media h4, #tab .block__media h3')).toBeNull();
-    expect(screen.textContent).not.toMatch(/\$\d/);
-    for (const attr of ['muted', 'loop', 'playsinline', 'controls', 'poster', 'aria-label']) expect(walk.hasAttribute(attr), attr).toBe(true);
-    expect(walk.getAttribute('preload')).toBe('none');
-    expect(blocks.map((b) => b.querySelector('h3')?.textContent)).toEqual([
-      'Orders rung up while staff build them.',
-      'Every order checked before pickup.',
-      'Every refund claim answered with proof.',
-      'Ask once in Slack, and it runs every shift.',
-    ]);
-    expect(blocks.map((b) => b.querySelector('.pill')?.textContent?.trim())).toEqual([
-      'Aldente Tab',
-      'Aldente Verify',
-      'Aldente Dispute',
-      'Aldente Playbooks',
-    ]);
-    // Every product is a full block with three features; none is a compact card.
-    expect(blocks.map((b) => b.querySelectorAll('.block__features > li').length)).toEqual([3, 3, 3, 3]);
-    expect(doc.querySelector('.block--compact')).toBeNull();
-    expect(blocks.map((b) => b.querySelector('.block__stat')?.textContent ?? null)).toEqual([
-      '+8% orders in the peak hour · 225-store chain',
-      'Wrong orders: from 14–16 a day to about 2',
-      '1–2 hours a day saved on searching footage',
-      null,
-    ]);
-    expect(blocks.map((b) => b.querySelector('a.btn:not(.btn--primary)')?.getAttribute('href'))).toEqual([
-      '/tab',
-      '/order-verification',
-      '/order-verification#dispute',
-      '/playbooks',
-    ]);
-    // Each lead product asks for the booking where the interest forms; its page is the quieter link beside it.
-    expect(blocks.map((b) => b.querySelector('a.btn--primary')?.getAttribute('href') ?? null)).toEqual([
-      '/demo',
-      '/demo?plan=verification',
-      '/demo?plan=verification',
-      '/demo?plan=starter',
-    ]);
-    expect(blocks.every((b) => b.querySelector('a.btn--link')?.textContent?.includes('Learn more'))).toBe(true);
-    // Each block's scene is decoration that plays in steps and pauses off screen.
-    const media = blocks.map((b) => b.querySelector('.block__media')!);
-    const clips = ['verify', 'tab'];
-    const drawn = media.filter((_, n) => !clips.includes(blocks[n]!.id));
-    expect(drawn.every((m) => m.getAttribute('aria-hidden') === 'true' && m.hasAttribute('data-seq') && m.hasAttribute('data-loop'))).toBe(true);
-    // The Verify and Tab panels hold real clips with a name, so they are not hidden from assistive technology.
-    for (const id of clips) expect(doc.querySelector(`#${id} .block__media`)!.hasAttribute('aria-hidden'), id).toBe(false);
-    // Verify's panel plays the packing station: staff at the counter above, the product's own screen below.
-    const station = doc.querySelector('#verify loop-video video')!;
-    expect(station.getAttribute('src')).toBe('/media/verify-station.mp4');
-    expect(station.getAttribute('aria-label')).toMatch(/reads the receipt.*into the bag.*verified/);
-    for (const attr of ['muted', 'loop', 'playsinline', 'controls', 'poster', 'aria-label']) expect(station.hasAttribute(attr), attr).toBe(true);
-    expect(station.getAttribute('preload')).toBe('none');
-    expect(doc.querySelector('#verify .tl__step')).toBeNull();
-    // Panels are the design system's Card, not hand-made boxes.
-    expect(media.every((m) => m.classList.contains('card'))).toBe(true);
-    // Playbooks is shown as Slack: the request, the saved Playbook, then the alert with the camera frame.
-    const chat = doc.querySelector('#playbooks .chat')!;
-    expect(chat.querySelector('.chat__head')?.textContent).toBe('# floor-team');
-    expect([...chat.querySelectorAll('.chat__pb dt')].map((d) => d.textContent)).toEqual(['When', 'Where', 'Tell']);
-    expect(chat.querySelector('.chat__photo img')).not.toBeNull();
-    expect(doc.body.textContent).not.toMatch(/Aldente Vision|Chief of Staff/);
   });
 
   it('ProductTour: Dispute shows evidence, never an outcome, and nothing names a speed', async () => {
@@ -944,9 +835,18 @@ describe('Footer', () => {
     expect(contacts.map((a) => a.getAttribute('href'))).toEqual(['mailto:support@aldenteai.com', SITE.phoneHref, SITE.linkedin]);
     expect(contacts.every((a) => a.querySelector('svg'))).toBe(true);
     expect(doc.querySelector('.footer__social')).toBeNull();
-    // Product links carry their product's icon, as in the header menu.
-    const product = [...grid.querySelectorAll('.footer__cols > div')][0]!;
-    expect([...product.querySelectorAll('a')].map((a) => Boolean(a.querySelector('svg')))).toEqual([true, true, true, true]);
+    // The four link columns, and the five product links each with its product's icon, as in the header menu.
+    const columns = [...grid.querySelectorAll('.footer__cols > div')];
+    expect(columns.map((col) => col.querySelector('h2')?.textContent)).toEqual(['Products', 'Solutions', 'Company', 'Legal']);
+    const product = columns[0]!;
+    expect([...product.querySelectorAll('a')].map((a) => a.textContent?.trim())).toEqual([
+      'Aldente Tab',
+      'Aldente Verify',
+      'Aldente Dispute',
+      'Aldo',
+      'Aldente MCP/API',
+    ]);
+    expect([...product.querySelectorAll('a')].map((a) => Boolean(a.querySelector('svg')))).toEqual([true, true, true, true, true]);
     // The wordmark is decoration.
     expect(doc.querySelector('.footer__mark')?.getAttribute('aria-hidden')).toBe('true');
   });
@@ -989,5 +889,138 @@ describe('How we start', () => {
     expect([...cards.querySelectorAll('.weeks > li .weeks__when')].map((w) => w.textContent)).toEqual(ROLLOUT.map((w) => w.when));
     const list = parse(await container.renderToString(RolloutWeeks, { props: { layout: 'list' } }));
     expect(list.querySelectorAll('.steps > li')).toHaveLength(ROLLOUT.length);
+  });
+});
+
+describe('Home chapter sheets (v2 prototype)', () => {
+  /** The class each part of a sheet carries, in the order a phone and a screen reader meet them. */
+  const parts = (sheet: Element) => [...sheet.children].map((part) => part.className.split(' ')[0]);
+
+  it('Sheet: one Card, its parts in one order, and no part without content', async () => {
+    const { default: Sheet } = await import('../../src/components/ui/Sheet.astro');
+    const full = parse(
+      await container.renderToString(Sheet, {
+        props: { id: 'demo' },
+        slots: { head: '<h3>Promise</h3>', media: '<video></video>', features: '<ul></ul>', foot: '<p>87%</p>', link: '<a href="/x">See</a>' },
+      }),
+    );
+    const sheet = full.querySelector('.sheet')!;
+    expect(sheet.tagName).toBe('ARTICLE');
+    expect(sheet.id).toBe('demo');
+    // The clip's shape sets the grid; a landscape clip is the default.
+    expect([...sheet.classList]).toEqual(expect.arrayContaining(['card', 'card--pad-l', 'card--r-xl', 'sheet--landscape']));
+    expect(parts(sheet)).toEqual(['sheet__head', 'sheet__media', 'sheet__features', 'sheet__foot', 'sheet__link']);
+
+    const bare = parse(
+      await container.renderToString(Sheet, { props: { as: 'div', shape: 'panorama' }, slots: { head: '<h2>Claim</h2>', media: '<video></video>' } }),
+    );
+    const plain = bare.querySelector('.sheet')!;
+    expect(plain.tagName).toBe('DIV');
+    expect(plain.classList.contains('sheet--panorama')).toBe(true);
+    expect(parts(plain)).toEqual(['sheet__head', 'sheet__media']);
+    // A dark stage for a light clip is asked for, never the default.
+    expect(plain.querySelector('.sheet__media--stage')).toBeNull();
+    const staged = parse(await container.renderToString(Sheet, { props: { stage: true }, slots: { head: '<h2>Claim</h2>', media: '<video></video>' } }));
+    expect(staged.querySelector('.sheet__media.sheet__media--stage video')).not.toBeNull();
+  });
+
+  it('shows each order product as one sheet: the promise, the clip, three features in a row, the figure, then one link', async () => {
+    const { default: Orders } = await import('../../src/components/home/Orders.astro');
+    const doc = parse(await container.renderToString(Orders));
+    const sheets = [...doc.querySelectorAll('article.sheet')];
+    expect(sheets.map((sheet) => sheet.id)).toEqual(['tab', 'verify', 'dispute']);
+    for (const sheet of sheets) {
+      // One Card holds the whole product, and nothing inside it is boxed again.
+      expect(sheet.classList.contains('card'), sheet.id).toBe(true);
+      expect(sheet.classList.contains('sheet--landscape'), sheet.id).toBe(true);
+      expect(sheet.querySelectorAll('.card')).toHaveLength(0);
+      expect(parts(sheet)).toEqual(['sheet__head', 'sheet__media', 'sheet__features', 'sheet__foot', 'sheet__link']);
+      expect(sheet.querySelector('.sheet__head h3')?.id).toBe(sheet.getAttribute('aria-labelledby'));
+      expect(sheet.querySelectorAll('video')).toHaveLength(1);
+      expect(sheet.querySelectorAll('.sheet__features .features--row > li')).toHaveLength(3);
+      // Names alone: no line under a feature here.
+      expect(sheet.querySelectorAll('.features__text > span')).toHaveLength(0);
+      expect(sheet.querySelector('.sheet__foot b')?.textContent).toMatch(/\d/);
+      expect(sheet.querySelectorAll('a[href]')).toHaveLength(1);
+    }
+    expect(sheets.map((sheet) => sheet.querySelector('.sheet__link a')?.textContent?.trim())).toEqual([
+      'See Aldente Tab',
+      'See Aldente Verify',
+      'See Aldente Dispute',
+    ]);
+  });
+
+  it('Aldo is one sheet: the title, the chat clip, Search and Playbooks in a row, three questions, then one link', async () => {
+    const { default: Aldo } = await import('../../src/components/home/Aldo.astro');
+    const doc = parse(await container.renderToString(Aldo));
+    const section = doc.querySelector('section#aldo')!;
+    expect(section.getAttribute('aria-labelledby')).toBe('aldo-title');
+    const sheets = section.querySelectorAll('.sheet');
+    expect(sheets).toHaveLength(1);
+    const sheet = sheets[0]!;
+    // The section is the landmark; the sheet is its one box, shaped for a tall clip.
+    expect(sheet.tagName).toBe('DIV');
+    expect([...sheet.classList]).toEqual(expect.arrayContaining(['card', 'sheet--portrait']));
+    expect(sheet.querySelectorAll('.card')).toHaveLength(0);
+    expect(parts(sheet)).toEqual(['sheet__head', 'sheet__media', 'sheet__features', 'sheet__foot', 'sheet__link']);
+    const title = sheet.querySelector('.sheet__head h2#aldo-title')!;
+    expect(title.textContent?.replace(/\s+/g, ' ').trim()).toBe('Aldo, your chief of staff. Always on, never blinking.');
+    expect(sheet.querySelector('.sheet__head .pill')?.textContent?.trim()).toBe('Aldo');
+    // The white Slack window stands on the sheet's dark stage.
+    expect([...sheet.querySelectorAll('.sheet__media--stage video')].map((video) => video.getAttribute('src'))).toEqual(['/media/aldo-chat.mp4']);
+    // The two functions, each with its one line.
+    const modes = [...sheet.querySelectorAll('.sheet__features .features--row > li')];
+    expect(modes.map((mode) => mode.querySelector('b')?.textContent)).toEqual(['Search', 'Playbooks']);
+    expect(sheet.querySelectorAll('.sheet__features .features__text > span')).toHaveLength(2);
+    expect(sheet.querySelectorAll('.sheet__foot li')).toHaveLength(3);
+    const links = [...sheet.querySelectorAll('a[href]')];
+    expect(links.map((link) => [link.textContent?.trim(), link.getAttribute('href')])).toEqual([['See Aldo', '/playbooks']]);
+    expect(links[0]!.closest('.sheet__link')).not.toBeNull();
+  });
+
+  it('Aldente MCP/API is one sheet: the title, the wide clip and its phone cut, who it is for, then one button', async () => {
+    const { default: McpApi } = await import('../../src/components/home/McpApi.astro');
+    const doc = parse(await container.renderToString(McpApi));
+    const section = doc.querySelector('section#mcp-api')!;
+    expect(section.getAttribute('aria-labelledby')).toBe('mcp-api-title');
+    const sheets = section.querySelectorAll('.sheet');
+    expect(sheets).toHaveLength(1);
+    const sheet = sheets[0]!;
+    expect(sheet.tagName).toBe('DIV');
+    expect([...sheet.classList]).toEqual(expect.arrayContaining(['card', 'sheet--panorama']));
+    expect(sheet.querySelectorAll('.card')).toHaveLength(0);
+    // No feature row: the title names the three ways in and the clip shows them.
+    expect(parts(sheet)).toEqual(['sheet__head', 'sheet__media', 'sheet__foot', 'sheet__link']);
+    const title = sheet.querySelector('.sheet__head h2#mcp-api-title')!;
+    expect(title.textContent?.replace(/\s+/g, ' ').trim()).toBe('Give your software and AI agents eyes in every store. By webhook, API call or MCP.');
+    expect(sheet.querySelector('.sheet__head .pill')?.textContent?.trim()).toBe('Aldente MCP/API');
+    expect([...sheet.querySelectorAll('.sheet__media video')].map((video) => video.getAttribute('src'))).toEqual(['/media/mcp-api.mp4', '/media/mcp-api-tall.mp4']);
+    expect(sheet.querySelector('.sheet__media--stage')).toBeNull();
+    expect(sheet.querySelector('.sheet__foot')?.textContent?.trim()).toBe('For POS, ordering, kiosk and delivery platforms, and for AI agents such as Claude.');
+    const links = [...sheet.querySelectorAll('a[href]')];
+    expect(links.map((link) => link.textContent?.trim())).toEqual(['Get MCP/API access']);
+    expect(links[0]!.getAttribute('href')).toContain('utm_medium=partner');
+    expect(links[0]!.closest('.sheet__link')).not.toBeNull();
+    // The section's words are inside the sheet: nothing stands loose around it.
+    expect(section.querySelectorAll('.container > *')).toHaveLength(1);
+  });
+
+  it('FeatureList: a column by default, a row on request, with the same items', async () => {
+    const { default: FeatureList } = await import('../../src/components/ui/FeatureList.astro');
+    const items = [
+      { icon: 'receipt', title: 'Reads the ticket' },
+      { icon: 'video', title: 'A clip for every order', text: 'Saved to the order.' },
+    ];
+    const column = parse(await container.renderToString(FeatureList, { props: { items } }));
+    expect(column.querySelector('.features')?.classList.contains('features--row')).toBe(false);
+    expect([...column.querySelectorAll('.features > li b')].map((b) => b.textContent)).toEqual(['Reads the ticket', 'A clip for every order']);
+    expect(column.querySelectorAll('.features__text > span')).toHaveLength(1);
+    const row = parse(await container.renderToString(FeatureList, { props: { items, layout: 'row' } }));
+    expect(row.querySelector('.features')?.classList.contains('features--row')).toBe(true);
+    expect(row.querySelectorAll('.features > li')).toHaveLength(2);
+    // A list whose items carry a line says so, and a row then sets each name level with its tile's top.
+    expect(row.querySelector('.features')?.classList.contains('features--lined')).toBe(true);
+    const names = parse(await container.renderToString(FeatureList, { props: { items: [{ icon: 'receipt', title: 'Reads the ticket' }], layout: 'row' } }));
+    expect(names.querySelector('.features')?.classList.contains('features--lined')).toBe(false);
   });
 });

@@ -13,9 +13,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const poster = await getImage({ src: clipTab, width: 1280, format: 'webp' });
 
 const steps = [
-  { title: 'The camera sees each scoop', text: 'A camera above the line watches the ingredient boxes and the bowl being built.' },
+  { title: 'The camera sees each scoop', text: 'It watches the ingredient boxes and the bowl.' },
   { title: 'The register adds the item', text: 'Each item goes onto the order as it goes into the bowl.' },
-  { title: 'The guest pays', text: 'The order is on the register when the guest gets there. Nobody opens the box.' },
+  { title: 'The guest pays', text: 'The order is on the register when the guest gets there.' },
 ];
 
 const fits = ['Bowls', 'Burritos', 'Salads'];
@@ -30,7 +30,7 @@ const boxes = [
 const faq = [
   {
     q: 'Do staff do anything for each item?',
-    a: 'No. Staff build the order as they do today. The camera sees each scoop and the register adds the item.',
+    a: 'No. Staff build the order as they do today.',
   },
   { q: 'Which POS does it work with?', a: 'Any POS. Tab adds the items to the register you already run.' },
   { q: 'What hardware does it need?', a: 'A camera above the line. Tab works with the cameras you have.' },
@@ -96,7 +96,7 @@ const faq = [
       <Card as="article" pad="l" class="result">
         <p class="result__label">Also on the line</p>
         <h2 class="result__title">Ingredient box tracking</h2>
-        <p>Tab tracks every ingredient box on the line and shows which one is running low and needs a refill.</p>
+        <p>Tab shows which box is running low and needs a refill.</p>
         <ul class="levels" role="list" aria-label="Three ingredient boxes and their levels">
           {
             boxes.map((box) => (
@@ -159,12 +159,11 @@ const faq = [
     }
   }
 
+  /* No rule above a step: space sets the steps apart and the number marks each one. */
   .steps li {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line-card);
   }
 
   .steps__n {

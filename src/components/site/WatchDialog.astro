@@ -1,30 +1,30 @@
 ---
 import { getImage } from 'astro:assets';
-import clipWatch from '../../assets/images/clip-watch.jpg';
+import clipFilm from '../../assets/images/clip-film.jpg';
 import { LINKS } from '../../data/site';
 import Button from '../ui/Button.astro';
 
 /**
- * The one-minute explainer ("Watch it work"), opened by any link marked data-watch. One per page, in the layout.
- * It walks through Verify, Dispute, Tab and Aldo, with sound: the visitor asked for it with a click, so it is
- * not muted. Under the video sits the next step, the booking: focus moves to it when the video ends.
+ * The overview film ("Watch it work"), opened by any link marked data-watch. One per page, in the layout.
+ * v2 prototype: it is the hero's film (Tab, Verify, Dispute, Aldo Search, Aldo Playbooks) in full size with controls; it
+ * has no sound. Under the video sits the next step, the booking: focus moves to it when the video ends.
  */
-const poster = await getImage({ src: clipWatch, width: 1280, format: 'webp' });
+const poster = await getImage({ src: clipFilm, width: 1280, format: 'webp' });
 ---
 
 <watch-dialog>
-  <dialog class="watch" aria-label="Aldente in one minute">
+  <dialog class="watch" aria-label="Aldente at work">
     <button type="button" class="watch__close" data-watch-close>Close</button>
     <video
       class="watch__video"
-      src="/media/watch.mp4"
+      src="/media/film.mp4"
       poster={poster.src}
       width="1280"
-      height="720"
+      height="658"
       controls
       playsinline
       preload="none"
-      aria-label="Aldente in one minute: Verify checks every order before pickup, Dispute builds the evidence pack for each refund claim, Tab rings up orders while staff build them, and Aldo sends a morning brief in Slack."
+      aria-label="Aldente at work, product by product: Tab rings up orders while staff build them, Verify checks every order before pickup, Dispute builds the evidence pack for each refund claim, Aldo Search answers a question in Slack, and Aldo Playbooks runs the saved task every shift."
     ></video>
     <p class="watch__next">
       <span>See it on your orders, in a 30-minute demo.</span>
@@ -86,7 +86,7 @@ const poster = await getImage({ src: clipWatch, width: 1280, format: 'webp' });
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 1280 / 658;
     /* Outer radius minus the padding around it. */
     border-radius: calc(var(--radius-l) - 12px);
     background: var(--bg);

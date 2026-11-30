@@ -1,0 +1,223 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import clipDispute from '../../assets/images/clip-dispute.jpg';
+import clipTab from '../../assets/images/clip-tab.jpg';
+import clipVerify from '../../assets/images/clip-verify.jpg';
+import { PRODUCTS, type ProductId } from '../../data/products';
+import Button from '../ui/Button.astro';
+import FeatureList, { type Feature } from '../ui/FeatureList.astro';
+import ProductPill from '../ui/ProductPill.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Sheet from '../ui/Sheet.astro';
+
+/**
+ * v2 prototype, chapter 1: vision AI for every order. One sheet per product (`Sheet`, a landscape clip): the
+ * pill and the promise, the clip, three features in a row, the measured number, the link to the product's page.
+ * Each clip plays while its sheet is on screen (<loop-video>), so nothing sits behind a tab. No booking button
+ * and no dividing rules here.
+ */
+interface Row {
+  id: ProductId;
+  title: string;
+  /** Who the product is for, when it is not every restaurant. */
+  tag?: string;
+  features: Feature[];
+  value: string;
+  unit: string;
+  src: string;
+  poster: ImageMetadata;
+  alt: string;
+}
+
+const rows: Row[] = [
+  {
+    id: 'tab',
+    title: 'Orders rung up while staff build them.',
+    tag: 'For build-your-own lines',
+    features: [
+      { icon: 'scan-box', title: 'No keying at the register' },
+      { icon: 'gauge', title: 'Ingredient box tracking' },
+      { icon: 'plug', title: 'Any POS, any hardware' },
+    ],
+    value: '8%',
+    unit: 'more orders in the peak hour',
+    src: '/media/tab.mp4',
+    poster: clipTab,
+    alt: 'Aldente Tab: an overhead camera on a serving line follows one box, logs each scoop, and the ticket is on the register before the guest pays.',
+  },
+  {
+    id: 'verify',
+    title: 'Every order checked before pickup.',
+    features: [
+      { icon: 'receipt', title: 'Reads the ticket' },
+      { icon: 'layers', title: 'Whole order or item by item' },
+      { icon: 'video', title: 'A clip for every order' },
+    ],
+    value: '87%',
+    unit: 'fewer wrong orders',
+    src: '/media/verify.mp4',
+    poster: clipVerify,
+    alt: 'Aldente Verify at a packing station: the camera reads the receipt, checks each item as staff put it into the bag, and marks the order verified.',
+  },
+  {
+    id: 'dispute',
+    title: 'Every refund claim answered with proof.',
+    features: [
+      { icon: 'package', title: 'Evidence pack per claim' },
+      { icon: 'truck', title: 'One list for all delivery apps' },
+      { icon: 'clock', title: 'Built when the claim comes in' },
+    ],
+    value: '1–2 hours',
+    unit: 'a day saved on searching footage',
+    src: '/media/dispute.mp4',
+    poster: clipDispute,
+    alt: 'The Aldente dashboard after pickup: an order with a refund claim, a photo of every item with its time, and the packing video matched to the order.',
+  },
+];
+
+const posters = await Promise.all(rows.map((row) => getImage({ src: row.poster, width: 1280, format: 'webp' })));
+---
+
+<section class="orders tone-dark section" id="products" aria-labelledby="orders-title">
+  <div class="container orders__inner">
+    <SectionHeader id="orders-title" label="Every order" title="Rung up, checked, proven." muted="What vision AI does with every order." />
+    <div class="orders__sheets">
+      {
+        rows.map((row, i) => (
+          <Sheet id={row.id} aria-labelledby={`${row.id}-title`}>
+            <Fragment slot="head">
+              <div class="orders__pills">
+                <ProductPill product={row.id} />
+                {row.tag && <span class="orders__tag">{row.tag}</span>}
+              </div>
+              <h3 class="orders__promise" id={`${row.id}-title`}>
+                {row.title}
+              </h3>
+            </Fragment>
+            <loop-video slot="media" class="orders__clip">
+              <video
+                src={row.src}
+                poster={posters[i]!.src}
+                width="1280"
+                height="658"
+                muted
+                loop
+                playsinline
+                controls
+                preload="none"
+                aria-label={row.alt}
+              />
+            </loop-video>
+            <FeatureList slot="features" items={row.features} layout="row" />
+            <p slot="foot" class="orders__figure">
+              <b>{row.value}</b>
+              <span>{row.unit}</span>
+            </p>
+            <Button slot="link" href={PRODUCTS[row.id].href} variant="link">
+              See {PRODUCTS[row.id].name}
+            </Button>
+          </Sheet>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/loop-video';
+</script>
+
+<style>
+  .orders__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+  }
+
+  .orders__sheets {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  /* The head of a sheet: the pills, then the promise. */
+  .orders__pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  /* Who the product is for: the design system's tag, quieter than the product pill beside it. */
+  .orders__tag {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    background: var(--tag-bg);
+    font-size: var(--step-label);
+    font-weight: 500;
+    color: var(--tag-fg);
+  }
+
+  .orders__promise {
+    max-width: 16em;
+    font-size: var(--step-h3);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  .orders__clip {
+    display: block;
+  }
+
+  /* The clips share one shape (1280 × 658) and the whole frame shows on every screen. */
+  .orders__clip video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1280 / 658;
+    background: var(--bg);
+    object-fit: contain;
+  }
+
+  /* The measured number: the design system's figure, with what it counts under it. */
+  .orders__figure {
+    display: grid;
+    gap: 4px;
+  }
+
+  .orders__figure b {
+    font-size: var(--step-stat);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--fg-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .orders__figure span {
+    font-size: var(--step-small);
+    color: var(--fg-2);
+  }
+
+  @media (max-width: 639px) {
+    .orders__sheets {
+      gap: 16px;
+    }
+
+    .orders__pills {
+      margin-bottom: 16px;
+    }
+
+    /* The link stands close under its number. */
+    .orders__sheets :global(.sheet__link) {
+      margin-top: -8px;
+    }
+  }
+</style>

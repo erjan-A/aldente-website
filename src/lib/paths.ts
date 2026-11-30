@@ -21,6 +21,14 @@ export function isCurrentPage(pathname: string, href: string): boolean {
   return linkPath(href) === pagePath(pathname);
 }
 
+/**
+ * True when `href` opens a part of the home page ("/#mcp-api"). Such a link has no page of its own, so the
+ * header does not mark it, or the menu that holds it, as the place the visitor is.
+ */
+export function isHomeSection(href: string): boolean {
+  return href.includes('#') && linkPath(href) === '/';
+}
+
 /** True when the page at `pathname` is `href` or sits under it ("/company/team" under "/company"). Home has no children. */
 export function isWithin(pathname: string, href: string): boolean {
   const page = pagePath(pathname);

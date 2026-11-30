@@ -20,15 +20,15 @@ interface Props {
 const {
   title,
   muted,
-  lead = 'Aldente Verify checks each order at the packing station, the team fixes the miss before pickup, and the evidence is saved for any refund claim.',
+  lead = '',
   product,
 } = Astro.props;
 
 const steps = [
   { title: 'Order arrives', time: '12:39', text: 'The ticket comes from your POS: a turkey sandwich, fries and two drinks.' },
-  { title: 'Bag is checked', time: '12:40', text: 'The camera checks every item and quantity. One drink is in the bag. Two are required.' },
-  { title: 'Fixed before pickup', time: '12:41', text: 'The team adds the second drink and checks again. Fixed before the courier arrives.' },
-  { title: 'Evidence saved', time: '12:41', text: 'The photo, the detections and a 42-second clip are saved as one record for order #4821.' },
+  { title: 'Bag is checked', time: '12:40', text: 'One drink is in the bag. Two are required.' },
+  { title: 'Fixed before pickup', time: '12:41', text: 'The team adds the second drink and checks again.' },
+  { title: 'Evidence saved', time: '12:41', text: 'The photo and a 42-second clip are saved to order #4821.' },
   { title: 'Refund claim answered', time: 'Day 2', text: 'Uber Eats reports a missing drink. Aldente Dispute builds the evidence pack for the claim.' },
 ];
 

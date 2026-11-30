@@ -1,6 +1,6 @@
 import type { IconName } from '../components/ui/Icon.astro';
 
-export type ProductId = 'verify' | 'dispute' | 'tab' | 'playbooks';
+export type ProductId = 'verify' | 'dispute' | 'tab' | 'playbooks' | 'api';
 
 export interface Product {
   /** Exact product name: "Aldente Verify", "Aldente Dispute", "Aldente Tab", "Aldente Playbooks". */
@@ -47,13 +47,24 @@ export const PRODUCTS: Record<ProductId, Product> = {
     href: '/tab',
     icon: 'list-plus',
   },
+  // v2 prototype: the product is Aldo, with two functions, Search and Playbooks. The id stays 'playbooks'.
   playbooks: {
-    name: 'Aldente Playbooks',
-    short: 'Playbooks',
-    does: 'Checks in Slack',
-    note: 'Ask in Slack; your cameras answer, every shift',
+    name: 'Aldo',
+    short: 'Aldo',
+    does: 'Search and Playbooks',
+    note: 'Ask about any store, or set a task for every shift',
     href: '/playbooks',
-    icon: 'repeat',
+    icon: 'message-square',
+  },
+  // v2 prototype: the developer product, an API and an MCP server. Cameras in, data out to the customer's
+  // software and AI agents.
+  api: {
+    name: 'Aldente MCP/API',
+    short: 'MCP/API',
+    does: 'Data for your software and AI agents',
+    note: 'What the cameras see, for your product and your AI agents',
+    href: '/#mcp-api',
+    icon: 'plug',
   },
 };
 
@@ -62,7 +73,7 @@ export const PRODUCTS: Record<ProductId, Product> = {
  * the packing station, then the one in Slack. The hero lines and clips, the product tour, the results, the menu
  * and the footer all read this list.
  */
-export const PRODUCT_IDS: readonly ProductId[] = ['tab', 'verify', 'dispute', 'playbooks'];
+export const PRODUCT_IDS: readonly ProductId[] = ['tab', 'verify', 'dispute', 'playbooks', 'api'];
 
 /** `items` in the products' display order. */
 export function inProductOrder<T>(items: readonly T[], id: (item: T) => ProductId): T[] {

@@ -155,15 +155,15 @@ const quotes: { product: ProductId; quote: string; role: string; company: string
     text-wrap: pretty;
   }
 
-  /* The operator's words: the lower part of the same card, on the section's own ground, under a hairline.
-     One light card, so result and quote read as one thing. */
+  /* The operator's words: the lower part of the same card, on the section's own ground. The step in tone is
+     the edge between them; no rule is drawn (owner, 2026-11-25). One light card, so result and quote read as
+     one thing. */
   .quote {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 20px;
     padding: var(--card-pad-l);
-    border-top: 1px solid var(--card-line);
     background: var(--tone-bg);
     color: var(--fg);
   }

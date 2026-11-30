@@ -1,255 +1,248 @@
 ---
 import { getImage } from 'astro:assets';
-import clipDispute from '../../assets/images/clip-dispute.jpg';
-import clipTab from '../../assets/images/clip-tab.jpg';
-import clipVerify from '../../assets/images/clip-verify.jpg';
+import clipFilm from '../../assets/images/clip-film-stage.jpg';
 import { EVENTS } from '../../data/analytics';
-import { inProductOrder, PRODUCTS } from '../../data/products';
-import Card from '../ui/Card.astro';
+import { FILM_CHAPTERS, FILM_SETS } from '../../data/film';
 import Icon from '../ui/Icon.astro';
 
 /**
- * The home hero's one product object: the product at work, one clip per vision product, switched by the tabs
- * above the panel. Verify and Dispute are footage of the product at work (a packing station, then the dashboard with the packing
- * video); Tab shows the serving line from above. <media-tabs> plays each clip while its view shows and moves to the
- * next when it ends; the current tab draws the time left. The first product's clip shows first and needs no script: every clip
- * ships with controls, which the script takes away when it does the playing.
+ * v2 prototype: the hero's one film, as a player built in the page (owner, 2026-11-27: the footage fills the
+ * frame, and no dark frame is drawn around it).
+ *   - The footage alone is the video (`film-stage.mp4`): the camera wall, then one chapter per product.
+ *   - The bar under it is light and plain (owner, 2026-11-27): words on the hero's own ground, no capsule,
+ *     no icons, no dots. Two sets, every order (Tab, Verify, Dispute) and every shift (Search, Playbooks).
+ *     A click on a name jumps the film to that chapter; the current one is the white pill. One button at the
+ *     end of the row pauses the film and plays it again.
+ * The bar fits itself to the player's own width, not the screen's: the player is as wide as the screen on a
+ * phone and seven parts of twelve in the desktop hero. Narrow, it is the five names in one row; with room,
+ * the pause button joins them, then the sets' names.
+ * <loop-video> plays the film while it is on screen (a click on it pauses it too); <film-chapters> keeps the
+ * bar in step with it. The developer product has its own chapter lower on the page and is not in the film.
  */
-const views = inProductOrder(
-  [
-  {
-    id: 'verify',
-    src: '/media/verify.mp4',
-    poster: clipVerify,
-    ms: 20000,
-    alt: 'Aldente Verify at a packing station: the camera reads the receipt, checks each item as staff put it into the bag, and marks the order verified.',
-  },
-  {
-    id: 'dispute',
-    src: '/media/dispute.mp4',
-    poster: clipDispute,
-    ms: 10800,
-    alt: 'The Aldente dashboard after pickup: an order with a refund claim, a photo of every item with its time, and the packing video matched to the order.',
-  },
-  {
-    id: 'tab',
-    src: '/media/tab.mp4',
-    poster: clipTab,
-    ms: 14800,
-    alt: 'Aldente Tab: an overhead camera on a serving line follows one box, logs each scoop, and the ticket is on the register before the guest pays.',
-  },
-  ] as const,
-  (view) => view.id,
-);
-
-const posters = await Promise.all(views.map((view) => getImage({ src: view.poster, width: 1280, format: 'webp' })));
+const poster = await getImage({ src: clipFilm, width: 1280, format: 'webp' });
+const alt =
+  'Aldente at work, product by product. Six cameras in one store: serving line, packing station, counter, kitchen, dining room, pickup shelf. Aldente Tab: a camera over a serving line rings up each scoop; 8% more orders in the peak hour. Aldente Verify: a camera at the packing station checks each item into the bag; 87% fewer wrong orders. Aldente Dispute: a refund claim is answered with the item photos and the packing video. Aldo Search: a manager asks in Slack when the counter line went over six guests, and Aldo answers with the stores, the times and the clip. Aldo Playbooks: the manager sets the task once, and the shift lead is alerted the next day.';
 ---
 
-<media-tabs class="hm" data-track={EVENTS.heroView} data-autoplay={views[0]!.ms}>
-  <div class="hm__tabs" role="tablist" aria-label="Product views">
-    {
-      views.map((view, i) => (
-        <button
-          type="button"
-          class="hm__tab"
-          id={`hero-tab-${view.id}`}
-          role="tab"
-          aria-selected={i === 0 ? 'true' : 'false'}
-          aria-controls={`hero-view-${view.id}`}
-          tabindex={i === 0 ? 0 : -1}
-          style={`--loop:${view.ms}ms`}
-        >
-          <Icon name={PRODUCTS[view.id].icon} size={18} />
-          {PRODUCTS[view.id].short}
-        </button>
-      ))
-    }
+<film-chapters class="hm" data-track={EVENTS.heroView}>
+  <loop-video class="hm__clip">
+    <video src="/media/film-stage.mp4" poster={poster.src} width="1280" height="658" muted loop playsinline controls preload="metadata" aria-label={alt}></video>
+  </loop-video>
+  <div class="hm__bar">
+    <div class="hm__sets">
+      {
+        FILM_SETS.map((set, s) => (
+          <div class="hm__set" role="group" aria-labelledby={`hm-set-${s}`}>
+            <span class="hm__set-name" id={`hm-set-${s}`}>
+              {set}
+            </span>
+            {FILM_CHAPTERS.filter((chapter) => chapter.set === s).map((chapter) => (
+              <button type="button" class="hm__chip" data-from={chapter.from} data-until={chapter.until}>
+                {chapter.name}
+              </button>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+    <button type="button" class="hm__toggle" data-toggle data-label-play="Play the film" data-label-pause="Pause the film" aria-label="Play the film">
+      <Icon name="pause" size={16} class="hm__pause" />
+      <Icon name="play" size={16} class="hm__play" />
+    </button>
   </div>
-  <Card pad="s" class="hm__panel">
-    {
-      views.map((view, i) => (
-        <figure
-          class="hm__view"
-          id={`hero-view-${view.id}`}
-          role="tabpanel"
-          aria-labelledby={`hero-tab-${view.id}`}
-          hidden={i !== 0}
-          data-duration={view.ms}
-        >
-          <video
-            class="hm__video"
-            src={view.src}
-            poster={posters[i]!.src}
-            width="1280"
-            height="658"
-            muted
-            loop
-            playsinline
-            controls
-            preload={i === 0 ? 'metadata' : 'none'}
-            aria-label={view.alt}
-          />
-        </figure>
-      ))
-    }
-  </Card>
-</media-tabs>
+</film-chapters>
 
 <script>
-  import '../../scripts/media-tabs';
+  import '../../scripts/loop-video';
+  import '../../scripts/film-chapters';
 </script>
 
 <style>
+  /* One column that never grows past the player's width: the bar cannot widen the film. The player is the
+     measure for its bar (a container), so the bar is right in the phone's full width and in the desktop
+     hero's column alike. */
   .hm {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    width: 100%;
-  }
-
-  /* The design system's Card (16px pad), lifted off the page. */
-  .hm .hm__panel {
-    width: 100%;
-    box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.8);
-  }
-
-  .hm__view {
+    container-type: inline-size;
     display: grid;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    width: 100%;
   }
 
-  /* The clips share one shape (1280 × 658), so the panel never jumps between views. The whole frame shows on
-     every screen: a product screen with a side cut off reads as broken. */
-  .hm__video {
+  .hm__clip {
+    display: block;
+  }
+
+  /* The footage is the object: it fills its own rounded shape, and nothing is drawn around it. The shape is
+     the video's, not a clipping box around it, so the keyboard's focus ring shows outside it.
+     The whole frame shows on every screen: a product screen with a side cut off reads as broken. */
+  .hm__clip video {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 1280 / 658;
-    /* Outer radius minus the padding around it. */
-    border-radius: calc(var(--radius-l) - var(--card-pad-s));
-    background: var(--bg);
-    object-fit: contain;
-  }
-
-  /* Phones: the panel runs almost to the screen's edges, so the whole frame is as large as the screen allows. */
-  @media (max-width: 639px) {
-    .hm .hm__panel {
-      width: calc(100% + var(--gutter) * 2 - 16px);
-      padding: 8px;
-      border-radius: var(--radius-m);
-    }
-
-    .hm__video {
-      border-radius: calc(var(--radius-m) - 8px);
-    }
-  }
-
-  /* The bar is as tall as the hero buttons above it and set in their type size: 44px on phones, 48px from
-     720px (the buttons' own steps). */
-  .hm__tabs {
-    display: inline-flex;
-    max-width: 100%;
-    height: 44px;
-    gap: 4px;
-    padding: 4px;
-    border: 1px solid var(--line-card);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-l);
     background: var(--surface);
+    box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.8);
   }
 
-  .hm__tab {
-    position: relative;
-    display: inline-flex;
+  /* The bar: words on the hero's ground, no capsule and no line. At its narrowest it is the five names in
+     one row, the first set at its start and the second at its end. */
+  .hm__bar {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-inline: 8px;
+  }
+
+  .hm__sets {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
     gap: 8px;
-    padding: 0 16px;
+  }
+
+  .hm__set {
+    display: flex;
+    align-items: center;
+  }
+
+  .hm__set-name {
+    display: none;
+    padding-right: 8px;
+    font-size: var(--step-label);
+    font-weight: 500;
+    color: var(--fg-2);
+    white-space: nowrap;
+  }
+
+  .hm__chip,
+  .hm__toggle {
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
     border: 0;
     border-radius: var(--radius-pill);
     background: none;
-    color: var(--ink-3);
-    font-size: var(--step-small);
-    font-weight: 600;
-    white-space: nowrap;
+    color: var(--fg);
     cursor: pointer;
     transition:
       background-color 0.15s ease,
-      color 0.15s ease;
+      color 0.15s ease,
+      transform 0.1s ease;
   }
 
-  /* The tap target is the bar's full height, though the tab is drawn inside its padding. */
-  .hm__tab::before {
+  .hm__chip {
+    display: inline-flex;
+    padding: 0 8px;
+    font-size: var(--step-label);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* The tap target is 44px tall, though the control is drawn at 32px. */
+  .hm__chip::before,
+  .hm__toggle::before {
     content: '';
     position: absolute;
-    inset: -5px 0;
+    inset: -6px 0;
   }
 
-  @media (min-width: 720px) {
-    .hm__tabs {
-      height: 48px;
+  .hm__chip:hover {
+    background: var(--tag-bg);
+  }
+
+  .hm__chip:active,
+  .hm__toggle:active {
+    transform: scale(0.98);
+  }
+
+  /* The chapter on screen: the one white pill in the row. */
+  .hm__chip.is-on {
+    background: #ffffff;
+    color: var(--accent-deep);
+  }
+
+  /* Pause and play: a round control in the hero's own wash. It shows the sign of what a press will do. It
+     joins the row where there is room for it and the script runs it; on a narrow player a tap on the
+     footage is the pause. */
+  .hm__toggle {
+    display: none;
+    flex: none;
+    width: 32px;
+    background: var(--tag-bg);
+  }
+
+  .hm__toggle:hover {
+    background: rgb(255 255 255 / 0.28);
+  }
+
+  .hm__toggle::before {
+    inset: -6px;
+  }
+
+  .hm__toggle :global(.hm__pause),
+  .hm[data-playing] .hm__toggle :global(.hm__play) {
+    display: none;
+  }
+
+  .hm[data-playing] .hm__toggle :global(.hm__pause) {
+    display: block;
+  }
+
+  /* A 320px phone: the row takes the player's full width. */
+  @container (max-width: 319px) {
+    .hm__bar {
+      padding-inline: 0;
     }
 
-    .hm__tab {
-      padding: 0 20px;
-      font-size: var(--step-ui);
+    .hm__sets {
+      gap: 4px;
     }
   }
 
-  .hm__tab:hover {
-    color: var(--ink);
-  }
-
-  /* The focus ring sits inside the tab, so it never crosses the edge of the capsule around the tabs. */
-  .hm__tab:focus-visible {
-    outline-offset: -2px;
-  }
-
-  .hm__tab[aria-selected='true'] {
-    background: var(--surface-2);
-    color: var(--ink);
-  }
-
-  .hm__tab[aria-selected='true'] :global(svg) {
-    color: var(--accent);
-  }
-
-  /* The current tab fills as its clip plays, and holds with it while the panel is off screen. */
-  @media (prefers-reduced-motion: no-preference) {
-    .hm[data-playing] .hm__tab[aria-selected='true']::after {
-      content: '';
-      position: absolute;
-      inset: auto 16px 4px;
-      height: 2px;
-      border-radius: var(--radius-pill);
-      background: var(--accent);
-      transform-origin: left;
-      animation: hm-progress var(--loop) linear both;
+  /* Room for the names at the bar's own size. */
+  @container (min-width: 432px) {
+    .hm__set {
+      gap: 4px;
     }
 
-    /* After the rule above and as specific as it is: the animation shorthand there resets the play state. */
-    .hm[data-playing][data-waiting] .hm__tab[aria-selected='true']::after {
-      animation-play-state: paused;
+    .hm__chip {
+      padding: 0 12px;
+      font-size: var(--step-small);
     }
   }
 
-  @keyframes hm-progress {
-    from {
-      transform: scaleX(0);
+  /* Room for the pause button: the two sets stand together at the start, a wider step between them. */
+  @container (min-width: 520px) {
+    .hm__sets {
+      flex: none;
+      justify-content: flex-start;
+      gap: 32px;
+    }
+
+    .hm[data-live] .hm__toggle {
+      display: inline-flex;
     }
   }
 
-  /* Phones: the three tabs share the row. */
-  @media (max-width: 479px) {
-    .hm__tabs {
-      display: flex;
-      width: 100%;
+  /* Room for the sets' names. */
+  @container (min-width: 648px) {
+    .hm__set-name {
+      display: block;
+    }
+  }
+
+  /* Phones: the player runs almost to the screen's edges, so the footage is as large as the screen allows. */
+  @media (max-width: 639px) {
+    .hm {
+      width: calc(100% + var(--gutter) * 2 - 16px);
     }
 
-    .hm__tab {
-      flex: 1;
-      justify-content: center;
-      gap: 8px;
-      padding: 0 8px;
+    .hm__clip video {
+      border-radius: var(--radius-m);
     }
   }
 </style>

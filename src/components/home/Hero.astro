@@ -1,44 +1,36 @@
 ---
-import { PRODUCT_IDS, type ProductId } from '../../data/products';
 import { LINKS } from '../../data/site';
 import Button from '../ui/Button.astro';
-import Icon from '../ui/Icon.astro';
-import ProductPill from '../ui/ProductPill.astro';
 import HeroMedia from './HeroMedia.astro';
 
 /**
- * The home hero: the claim, two compact actions on one row (book, or watch the explainer first), then the
- * product panel running past the first screen.
+ * The home hero: what it is and for whom, what a chain gets from it, one action (book a live demo), and the
+ * film at work. The film is the demo: there is no second "watch" button (owner, 2026-11-27).
+ * From 1100px it is a split (owner's pick of 2026-11-27, "version A"): the words at the start of the row,
+ * the film beside them, so the whole hero and the customer logos under it fit a desktop's first screen.
+ * Below 1100px the words stand centred over the film, as before.
  * The ground is orange, so the booking button is the dark one. Behind it all, <hero-backdrop> draws the
  * "Ember" glow.
  */
 
-// One line per product, in the order of the clips below.
-const promise: Partial<Record<ProductId, string>> = {
-  tab: 'Ring up orders while staff build them.',
-  verify: 'Check every order before pickup.',
-  dispute: 'Answer every refund claim with proof.',
-};
-const lines = PRODUCT_IDS.flatMap((id) => promise[id] ?? []);
+// v2 prototype: what a chain gets. The first line is the three order products' results; the second is the
+// two things a chain does on every shift, search and tasks, without the product's name (owner, 2026-11-27).
+// The developer product (Aldente MCP/API) has its own chapter and is not named here.
+const lines = ['More orders at peak, fewer wrong orders, proof for every refund claim.', 'Search any store in plain words, and set tasks that run every shift.'];
 ---
 
 <section class="hero tone-orange" aria-labelledby="hero-title">
   <hero-backdrop aria-hidden="true"></hero-backdrop>
   <div class="container hero__inner">
     <div class="hero__copy">
-      <ProductPill label="For restaurant chains" icon="utensils" />
-      <h1 id="hero-title" class="hero__title"><span>Vision AI</span> for every order.</h1>
+      <h1 id="hero-title" class="hero__title"><span>Vision AI</span> for restaurant chains.</h1>
       <ul class="hero__lead" role="list">
         {
           lines.map((line) => <li>{line}</li>)
         }
       </ul>
       <div class="hero__actions">
-        <Button href={LINKS.demo} variant="dark" size="sm" arrow><span>Book a <span class="hero__live">live </span>demo</span></Button>
-        <Button href="/media/watch.mp4" variant="secondary" size="sm" data-watch>
-          <Icon name="play" size={16} />
-          Watch it work
-        </Button>
+        <Button href={LINKS.demo} variant="dark" size="sm" arrow>Book a live demo</Button>
       </div>
     </div>
     <HeroMedia />
@@ -74,47 +66,37 @@ const lines = PRODUCT_IDS.flatMap((id) => promise[id] ?? []);
     text-align: center;
   }
 
-  /* The page-title step of the type scale: one line on desktop, two balanced lines on phones, and the product
-     panel starts inside the first screen. */
+  /* The page-title step of the type scale: two balanced lines on phones, and the product panel starts inside
+     the first screen. The one emphasis in the headline: the category stays full white and the rest steps back. */
   .hero__title {
     font-size: var(--step-h1);
     line-height: 1;
     letter-spacing: -0.04em;
     font-weight: 700;
-    text-wrap: balance;
-  }
-
-  /* The hero stands on the same burning orange as the other orange sections. Its glow moves over that ground,
-     and the copy has its own deeper ground over the glow (hero-backdrop.css), so white text keeps its
-     contrast. Checked with tools/contrast.mjs. */
-
-  /* Who the page is for: a pill, centred like the rest and a step closer to the headline it belongs to than
-     the headline is to the lines under it. (On orange the pill is a dark chip by itself.) */
-  .hero__copy :global(.pill) {
-    align-self: center;
-    margin-bottom: -8px;
-  }
-
-  /* Phones: the headline breaks after the category, so each tone has its own line. */
-  @media (max-width: 479px) {
-    .hero__title span {
-      display: block;
-    }
-  }
-
-  /* The one emphasis in the headline: the category stays full white and the rest steps back. */
-  .hero__title {
     color: var(--fg-3);
+    text-wrap: balance;
   }
 
   .hero__title span {
     color: var(--fg);
   }
 
-  /* One line per product, centred under the headline like the rest of the copy. */
+  /* The hero stands on the same burning orange as the other orange sections. Its glow moves over that ground,
+     and the copy has its own deeper ground over the glow (hero-backdrop.css), so white text keeps its
+     contrast. Checked against the painted ground, glow included. */
+
+  /* Phones: capped to the screen, so the headline stays two balanced lines and never leaves one word alone. */
+  @media (max-width: 479px) {
+    .hero__title {
+      font-size: min(var(--step-h1), 9.6vw);
+    }
+  }
+
+  /* What a chain gets, in two lines under the headline. */
   .hero__lead {
     display: grid;
     gap: 4px;
+    max-width: 34em;
     font-size: var(--step-lead);
     line-height: 1.4;
     font-weight: 500;
@@ -126,18 +108,17 @@ const lines = PRODUCT_IDS.flatMap((id) => promise[id] ?? []);
     text-wrap: balance;
   }
 
-  /* Phones: a step smaller, so each product keeps one line. */
+  /* Phones: a step smaller, so each line wraps once at most. */
   @media (max-width: 479px) {
     .hero__lead {
       font-size: var(--step-body);
     }
   }
 
-  /* Two compact buttons on one row at every width; a step larger from tablets up. */
+  /* One compact button under the copy; a step larger from tablets up. */
   .hero__actions {
     display: flex;
     justify-content: center;
-    gap: 12px;
     margin-top: 8px;
   }
 
@@ -149,33 +130,51 @@ const lines = PRODUCT_IDS.flatMap((id) => promise[id] ?? []);
     }
   }
 
-  /* 360px phones: a tighter row without the arrow, so both buttons stay inside the gutters side by side. */
-  @media (max-width: 379px) {
-    .hero__actions {
-      gap: 8px;
-    }
-
-    .hero__actions :global(.btn) {
-      padding: 0 16px;
-    }
-
-    .hero__actions :global(.btn__arrow) {
-      display: none;
-    }
-  }
-
-  /* The narrowest phones: tighter still, and the button says "Book a demo". */
-  @media (max-width: 359px) {
-    .hero__actions :global(.btn) {
-      padding: 0 12px;
-    }
-
-    .hero__live {
-      display: none;
-    }
-  }
-
   .hero :global(.hm) {
     max-width: 1080px;
+  }
+
+  /* Desktop: the split. The words stand at the start of the row, the film beside them takes seven parts of
+     twelve, and both are centred on one line. The copy's deeper ground moves under the words. The same air
+     above and below, so the hero ends inside the first screen and the customer logos show under it. */
+  @media (min-width: 1100px) {
+    .hero {
+      --surface-orange-shade: var(--surface-orange-shade-split);
+
+      padding-block: clamp(64px, 6vw, 96px);
+    }
+
+    .hero__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 64px;
+    }
+
+    .hero__copy {
+      align-items: flex-start;
+      gap: 32px;
+      text-align: start;
+    }
+
+    .hero__title {
+      font-size: var(--step-h1-split);
+    }
+
+    .hero__lead {
+      gap: 8px;
+      max-width: 26em;
+    }
+
+    .hero__lead li {
+      text-wrap: pretty;
+    }
+
+    .hero__actions {
+      margin-top: 0;
+    }
+
+    .hero :global(.hm) {
+      max-width: none;
+    }
   }
 </style>

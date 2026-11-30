@@ -1,0 +1,293 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Card from './Card.astro';
+
+/**
+ * A product on one sheet: a Card (radius xl, padding l) whose parts stand on one grid, so the edges of the
+ * words meet the edges of the clip. The parts are named slots. They keep one order in the markup, the order a
+ * phone and a screen reader meet them in: head, media, features, foot, link. A part with no content is left out.
+ *
+ *   head      the pill and the title: an h3 for a product in a set, a SectionHeader for a whole chapter
+ *   media     the clip. The sheet gives every video in this cell its corner (on the video itself, so the
+ *             keyboard's focus ring shows around it)
+ *   features  a FeatureList in a row
+ *   foot      the one statement at the foot: a measured number, example questions, who it is for
+ *   link      the one action
+ *
+ *   shape  the clip's shape sets the grid:
+ *     'landscape' (default)  from 1000 px the words stand in four parts of twelve and the clip in eight: the
+ *                            head level with the clip's top, the foot with its bottom; under the clip the
+ *                            features, and the link level with them. From 640 px one column, the foot and
+ *                            the link on the last line. It takes all five parts, and a text link.
+ *     'portrait'             from 1000 px the words stand in seven parts and the tall clip in five, from the
+ *                            sheet's top to its foot: the features follow the head; the foot and the link
+ *                            share the last line, level with the clip's foot (a text link). From 640 px
+ *                            one column, the clip's stage as wide as the sheet, the foot and the link on
+ *                            the last line.
+ *     'panorama'             a clip as wide as the sheet: the head above it and, from 640 px, the foot and
+ *                            the link on one line under it.
+ *   as     'article' (default: one product of several) | 'div' (the one sheet of a section)
+ *   stage  true where the clip is light (a white Slack window): it then stands in the middle of a dark stage
+ *          that fills the media cell, with the same mat on every side where the words are not taller than
+ *          the clip
+ *
+ * On phones a sheet runs to 8 px from the screen's edges and the clip to 8 px from the sheet's; the words keep
+ * 20 px from the sheet's edge. Extra attributes (id, aria-*) pass through to the Card.
+ */
+interface Props extends HTMLAttributes<'div'> {
+  shape?: 'landscape' | 'portrait' | 'panorama';
+  as?: 'article' | 'div';
+  stage?: boolean;
+  class?: string;
+}
+
+const { shape = 'landscape', as = 'article', stage = false, class: className, ...rest } = Astro.props;
+---
+
+<Card as={as} pad="l" radius="xl" class={['sheet', `sheet--${shape}`, className].filter(Boolean).join(' ')} {...rest}>
+  <div class="sheet__head"><slot name="head" /></div>
+  <div class:list={['sheet__media', { 'sheet__media--stage': stage }]}><slot name="media" /></div>
+  {
+    Astro.slots.has('features') && (
+      <div class="sheet__features">
+        <slot name="features" />
+      </div>
+    )
+  }
+  {
+    Astro.slots.has('foot') && (
+      <div class="sheet__foot">
+        <slot name="foot" />
+      </div>
+    )
+  }
+  {
+    Astro.slots.has('link') && (
+      <div class="sheet__link">
+        <slot name="link" />
+      </div>
+    )
+  }
+</Card>
+
+<style>
+  /* The sheet is a Card: its rules name the card too, so they stand above the Card's own (flex column, padding,
+     corner). One column first; the parts follow one another in the markup's order. */
+  .card.sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 24px;
+    scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+
+  .sheet__head,
+  .sheet__media,
+  .sheet__features,
+  .sheet__foot,
+  .sheet__link {
+    min-width: 0;
+  }
+
+  /* The media cell hands its whole area to the clip in it. The clip's corner stands on the video itself. */
+  .sheet__media {
+    display: grid;
+  }
+
+  .sheet__media :global(video) {
+    border-radius: var(--radius-m);
+  }
+
+  /* A light clip stands in the middle of a dark stage, so a white window reads as an object on a white sheet. */
+  .sheet__media--stage {
+    place-items: center;
+    padding: 24px;
+    border-radius: var(--radius-m);
+    background: var(--bg);
+  }
+
+  .sheet__media--stage :global(video) {
+    border-radius: var(--radius-s);
+  }
+
+  .sheet__link {
+    display: flex;
+  }
+
+  /* Phones: the sheet runs almost to the screen's edges, like the hero's film, and the clip almost to the
+     sheet's. The words keep 20 px from the sheet's edge. */
+  @media (max-width: 639px) {
+    .card.sheet {
+      width: calc(100% + var(--gutter) * 2 - 16px);
+      margin-inline: calc(8px - var(--gutter));
+      padding: 8px;
+      border-radius: var(--radius-l);
+      gap: 20px;
+    }
+
+    .sheet__head,
+    .sheet__features,
+    .sheet__foot,
+    .sheet__link {
+      padding-inline: 12px;
+    }
+
+    .sheet__head {
+      padding-top: 12px;
+    }
+
+    .sheet__foot {
+      padding-top: 4px;
+    }
+
+    .sheet__link {
+      padding-bottom: 4px;
+    }
+
+    /* The clip's corner follows the sheet's: the sheet's radius minus the 8 px between them. A stage takes that
+       corner and keeps a thin mat, so the window in it stays large. */
+    .sheet__media :global(video),
+    .sheet__media--stage {
+      border-radius: calc(var(--radius-l) - 8px);
+    }
+
+    .sheet__media--stage {
+      padding: 8px;
+    }
+
+    .sheet__media--stage :global(video) {
+      border-radius: var(--radius-s);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .sheet__head {
+      grid-area: head;
+    }
+
+    .sheet__media {
+      grid-area: media;
+    }
+
+    .sheet__features {
+      grid-area: features;
+    }
+
+    .sheet__foot {
+      grid-area: foot;
+    }
+
+    .sheet__link {
+      grid-area: link;
+    }
+
+    /* Tablets, a landscape clip: one column, and the foot and the link share the last line. */
+    .card.sheet--landscape {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'head head'
+        'media media'
+        'features features'
+        'foot link';
+    }
+
+    .sheet--landscape > .sheet__media {
+      align-self: start;
+    }
+
+    .sheet--landscape > .sheet__link {
+      align-self: end;
+    }
+
+    /* Tablets, a tall clip: one column, the clip's stage as wide as the sheet, and the foot and the link on the
+       last line. */
+    .card.sheet--portrait {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'head head'
+        'media media'
+        'features features'
+        'foot link';
+    }
+
+    .sheet--portrait > .sheet__link {
+      align-self: end;
+    }
+
+    /* A clip as wide as the sheet, at every width from here: who it is for at the start of the last line,
+       the action at its end, level with each other. */
+    .card.sheet--panorama {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'head head'
+        'media media'
+        'foot link';
+      column-gap: clamp(32px, 3.4vw, 48px);
+    }
+
+    .sheet--panorama > .sheet__foot,
+    .sheet--panorama > .sheet__link {
+      align-self: center;
+    }
+  }
+
+  /* Where the foot and a text link share a line (tablets): the link is 44 px tall for the finger, so its words
+     stand 12 px above its foot. The offset sets them on the last line of the foot beside it. */
+  @media (min-width: 640px) and (max-width: 999px) {
+    .sheet--landscape > .sheet__link,
+    .sheet--portrait > .sheet__link {
+      margin-bottom: -12px;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    /* Wide screens, a landscape clip: the words in the first column, the clip and its features in the second.
+       The first column never gets narrower than 320 px, so a promise keeps to two lines. */
+    .card.sheet--landscape {
+      grid-template-columns: minmax(320px, 4fr) minmax(0, 8fr);
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        'head media'
+        'foot media'
+        'link features';
+      column-gap: clamp(32px, 3.4vw, 48px);
+    }
+
+    .sheet--landscape > .sheet__foot {
+      align-self: end;
+    }
+
+    .sheet--landscape > .sheet__features,
+    .sheet--landscape > .sheet__link {
+      align-self: center;
+    }
+
+    /* Wide screens, a tall clip: the words in seven parts of twelve, the clip beside them in five, from the
+       sheet's top to its foot. The foot and the link share the last line; the space the words leave free
+       stands above that line. The fourth track is the gap between the words and the clip. */
+    .card.sheet--portrait {
+      --sheet-gap: clamp(32px, 3.4vw, 48px);
+      grid-template-columns: minmax(0, 1fr) auto var(--sheet-gap) calc((100% - var(--sheet-gap)) * 5 / 12);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        'head head . media'
+        'features features . media'
+        'foot link . media';
+      column-gap: 0;
+    }
+
+    .sheet--portrait > .sheet__foot {
+      align-self: end;
+    }
+
+    .sheet--portrait > .sheet__media--stage {
+      padding: clamp(16px, 1.7vw, 24px);
+    }
+
+    /* The same offset as on tablets: the link's words on the last line of the foot. */
+    .sheet--portrait > .sheet__link {
+      margin-bottom: -12px;
+      padding-left: 16px;
+    }
+  }
+</style>

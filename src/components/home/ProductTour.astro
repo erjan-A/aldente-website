@@ -1,6 +1,6 @@
 ---
 import { Image, getImage } from 'astro:assets';
-import camDining from '../../assets/images/cams/cam-dining.jpg';
+import clipChat from '../../assets/images/clip-aldo-chat.jpg';
 import clipLine from '../../assets/images/clip-tab-line.jpg';
 import clipStation from '../../assets/images/clip-verify-station.jpg';
 import trayComplete from '../../assets/images/order-tray-complete.jpg';
@@ -79,11 +79,11 @@ const blocks: Block[] = inProductOrder<Block>(
   {
     id: 'playbooks',
     plan: 'starter',
-    title: 'Ask once in Slack, and it runs every shift.',
-    text: 'Aldente Playbooks reads the cameras you already have. Ask Aldo a question in Slack, or tell it what to watch: it saves the task as a Playbook and runs it at every location.',
+    title: 'Ask about any store. Then let Aldo watch it.',
+    text: 'Aldo reads the cameras you already have and works in Slack. Ask a question in plain English, then turn the answer into a Playbook that runs every shift.',
     features: [
-      { icon: 'message-square', title: 'Answers in Slack', text: 'A number, the location and the camera view, in the channel where you asked.' },
-      { icon: 'repeat', title: 'Say it once', text: 'The Playbook keeps what to check, when to run and who to tell.' },
+      { icon: 'search', title: 'Search', text: 'Ask about any camera, any shift. Aldo answers with the number, the store and the clip.' },
+      { icon: 'repeat', title: 'Playbooks', text: 'Set a task once. Aldo runs it every shift and alerts the right person.' },
       { icon: 'camera', title: 'The cameras you have', text: 'Queues, tables, traffic and staff presence, by location and hour.' },
     ],
   },
@@ -98,9 +98,10 @@ const evidence = [
   { title: 'Handoff time', value: '12:44' },
 ];
 /** The blocks whose panel plays a real clip instead of a drawn scene. */
-const isClip = (id: string) => id === 'verify' || id === 'tab';
+const isClip = (id: string) => id === 'verify' || id === 'tab' || id === 'playbooks';
 const linePoster = await getImage({ src: clipLine, width: 720, format: 'webp' });
 const stationPoster = await getImage({ src: clipStation, width: 720, format: 'webp' });
+const chatPoster = await getImage({ src: clipChat, width: 720, format: 'webp' });
 ---
 
 <section class="tour tone-dark section" id="products" aria-labelledby="tour-title">
@@ -350,58 +351,20 @@ const stationPoster = await getImage({ src: clipStation, width: 720, format: 'we
                   </loop-video>
                 )}
                 {block.id === 'playbooks' && (
-                  <div class="scene scene--light tone-paper chat">
-                    <p class="chat__head"># floor-team</p>
-                    <div class="chat__msg r1">
-                      <span class="chat__avatar">DM</span>
-                      <p>
-                        <b>District manager</b>
-                        @Aldo tell this channel when a table waits more than 3 minutes to be cleared.
-                      </p>
-                    </div>
-                    <div class="chat__msg r2">
-                      <span class="chat__avatar chat__avatar--aldo">
-                        <img src={mark.src} alt="" width="11" height="14" loading="lazy" />
-                      </span>
-                      <div class="chat__body">
-                        <p>
-                          <b>Aldo</b>
-                          Saved as a Playbook. I’ll watch the dining room cameras.
-                        </p>
-                        <dl class="chat__pb r3">
-                          <div>
-                            <dt>When</dt>
-                            <dd>A table is uncleared for 3 minutes</dd>
-                          </div>
-                          <div>
-                            <dt>Where</dt>
-                            <dd>Dining room cameras</dd>
-                          </div>
-                          <div>
-                            <dt>Tell</dt>
-                            <dd># floor-team</dd>
-                          </div>
-                        </dl>
-                      </div>
-                    </div>
-                    <div class="chat__msg r5">
-                      <span class="chat__avatar chat__avatar--aldo">
-                        <img src={mark.src} alt="" width="11" height="14" loading="lazy" />
-                      </span>
-                      <div class="chat__body">
-                        <p>
-                          <b>Aldo</b>
-                          Table 6 has waited 3 minutes. I asked Maya to reset it.
-                        </p>
-                        <span class="chat__photo">
-                          <Image src={camDining} alt="" widths={[360, 720]} sizes="360px" loading="lazy" />
-                          <i class="chat__box">
-                            <b>Table 6 · 3:12</b>
-                          </i>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                  <loop-video class="walk walk--chat">
+                    <video
+                      src="/media/aldo-chat.mp4"
+                      poster={chatPoster.src}
+                      width="720"
+                      height="900"
+                      muted
+                      loop
+                      playsinline
+                      controls
+                      preload="none"
+                      aria-label="Aldo in Slack: a manager asks when the counter line went over six guests. Aldo answers with the stores, the times and the clip, saves the task as a Playbook, and the next day alerts the shift lead in the store channel."
+                    />
+                  </loop-video>
                 )}
               </Card>
             </article>
@@ -837,6 +800,15 @@ const stationPoster = await getImage({ src: clipStation, width: 720, format: 'we
 
   .walk--station video {
     aspect-ratio: 720 / 1028;
+  }
+
+  /* Aldo: the Slack conversation, as wide as Verify's frame. */
+  .walk--chat {
+    width: min(100%, 400px);
+  }
+
+  .walk--chat video {
+    aspect-ratio: 720 / 900;
   }
 
   /* Tab: the serving line across the whole panel, then the product's own screen under it. */

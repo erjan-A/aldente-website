@@ -52,15 +52,20 @@ test.afterAll(async () => {
 test.describe('Clips in Safari on a host without byte ranges', () => {
   test.skip(({ browserName }) => browserName !== 'webkit', 'Only Safari needs byte ranges to play a video.');
 
-  test('the hero clip plays on the first visit, and the watch video plays when opened', async ({ page }) => {
+  test('the hero film plays on the first visit, and an order sheet’s clip plays when it comes on screen', async ({ page }) => {
     await page.goto(`${origin}/`);
-    const hero = page.locator('.hm__video').first();
+    const hero = page.locator('.hero .hm__clip video');
     await expect.poll(() => hero.evaluate((video: HTMLVideoElement) => video.currentTime), { timeout: 15_000 }).toBeGreaterThan(0.5);
     await expect(hero).not.toHaveAttribute('data-still', '');
 
-    await page.locator('[data-watch]').first().click();
-    const watch = page.locator('.watch__video');
-    await expect.poll(() => watch.evaluate((video: HTMLVideoElement) => video.currentTime), { timeout: 15_000 }).toBeGreaterThan(0.5);
-    expect(await watch.evaluate((video: HTMLVideoElement) => video.error)).toBeNull();
+    // The clips lower on the page load only when they are reached, and are rescued the same way.
+    const clip = page.locator('#tab loop-video video');
+    await clip.evaluate((video) => {
+      const box = video.getBoundingClientRect();
+      window.scrollTo({ top: box.top + window.scrollY - (window.innerHeight - box.height) / 2, behavior: 'instant' });
+    });
+    await expect.poll(() => clip.evaluate((video: HTMLVideoElement) => video.currentTime), { timeout: 15_000 }).toBeGreaterThan(0.5);
+    expect(await clip.evaluate((video: HTMLVideoElement) => video.error)).toBeNull();
+    await expect(clip).not.toHaveAttribute('data-still', '');
   });
 });
