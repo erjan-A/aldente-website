@@ -26,6 +26,17 @@ describe('product names', () => {
     expect(PRODUCTS.playbooks.name).toBe('Aldo');
   });
 
+  it('name all five products wherever the terms and the privacy policy list the services', () => {
+    // Owner, 2026-11-30: Aldente MCP/API joins the legal pages' lists.
+    for (const page of ['src/pages/terms.astro', 'src/pages/privacy.astro']) {
+      const text = readFileSync(join(ROOT, page), 'utf8');
+      const lists = text.match(/Aldente Verify, Aldente Dispute, Aldente Tab[^.<"]*/g) ?? [];
+      expect(lists.length, page).toBeGreaterThanOrEqual(4);
+      for (const list of lists) expect(list, page).toMatch(/^Aldente Verify, Aldente Dispute, Aldente Tab, Aldo (and|or) Aldente MCP\/API/);
+    }
+    expect(readFileSync(join(ROOT, 'src/pages/terms.astro'), 'utf8')).toContain('“Aldente Tab”, “Aldente MCP/API” and our logos');
+  });
+
   it('keep "Playbooks" as the name of what Aldo runs, and "Aldo Playbooks" among our marks', () => {
     const terms = readFileSync(join(ROOT, 'src/pages/terms.astro'), 'utf8');
     expect(terms).toContain('“Aldo”, “Aldo Playbooks”');
