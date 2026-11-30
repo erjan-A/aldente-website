@@ -22,7 +22,7 @@ describe('demoIntent', () => {
   });
 
   it('knows the plans the site links to', () => {
-    expect(DEMO_PLANS).toEqual(['starter', 'vision', 'verification', 'enterprise']);
+    expect(DEMO_PLANS).toEqual(['tab', 'starter', 'vision', 'verification', 'enterprise']);
     for (const plan of DEMO_PLANS) expect(demoIntent(`?plan=${plan}`).plan).toBe(plan);
     expect(isDemoPlan('vision')).toBe(true);
     expect(isDemoPlan('')).toBe(false);
@@ -35,6 +35,14 @@ describe('demoIntent', () => {
     expect(slack.title).toBe('See Aldente Playbooks in your Slack.');
     expect(slack.lead).toBe('30 minutes. We show Aldo in Slack with questions like yours, and how a first Playbook is set up.');
     expect(demoIntent('?plan=vision').title).toBe('See Aldente Playbooks on your cameras.');
+  });
+
+  it('opens the Aldente Tab demo for a visitor from the Tab plan', () => {
+    const tab = demoIntent('?plan=tab');
+    expect(tab.plan).toBe('tab');
+    expect(tab.title).toBe('See Aldente Tab on your line.');
+    expect(titleParts(tab)).toEqual({ claim: 'See Aldente Tab', muted: 'on your line.' });
+    expect(tab.lead).toBe('30 minutes on how Aldente Tab rings up each order while staff build it, and how it tracks the ingredient boxes.');
   });
 
   it('no longer names the retired Aldente Vision', () => {
@@ -54,7 +62,7 @@ describe('demoIntent', () => {
   it('uses the exact product names ("Aldente" alone is the company)', () => {
     for (const plan of ALL) {
       const { title, lead } = demoIntent(`?plan=${plan}`);
-      for (const text of [title, lead]) expect(text, plan).not.toMatch(/\bVerify\b(?<!Aldente Verify)|Aldente (?!Verify|Playbooks|Dispute)[A-Z]/);
+      for (const text of [title, lead]) expect(text, plan).not.toMatch(/\bVerify\b(?<!Aldente Verify)|\bTab\b(?<!Aldente Tab)|Aldente (?!Verify|Playbooks|Dispute|Tab)[A-Z]/);
     }
   });
 

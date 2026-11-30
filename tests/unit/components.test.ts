@@ -676,20 +676,49 @@ describe('Voices', () => {
 });
 
 describe('PlanGrid', () => {
-  it('lists the three plans, Aldo included in both products, with no price or badge', async () => {
+  it('lists a plan for each set of products, then Enterprise, with no price or badge', async () => {
     const doc = parse(await container.renderToString(PlanGrid));
     const names = [...doc.querySelectorAll('.plan__name')].map((n) => n.textContent);
-    expect(names).toEqual(['Aldente Verify + Dispute', 'Aldente Playbooks', 'Enterprise']);
-    expect([...doc.querySelectorAll('.plan')].map((p) => Boolean(p.querySelector('.plan__aldo')))).toEqual([true, true, false]);
+    // The lineup of 2026-11-25 in the products' order: Tab, the two at the packing station, Aldo, MCP/API.
+    expect(names).toEqual(['Aldente Tab', 'Aldente Verify + Dispute', 'Aldo', 'Aldente MCP/API', 'Enterprise']);
+    expect([...doc.querySelectorAll('.plan')].map((p) => p.classList.contains('plan--featured'))).toEqual([false, true, false, false, false]);
     expect(doc.body.textContent).not.toContain('Most chosen');
     expect(doc.body.textContent).not.toMatch(/\$\d|per location \/ month|free/i);
   });
 
-  it('gives every plan the same booking button: orange, same size', async () => {
+  it('sells Aldo as a plan of its own: no plan says Aldo is included, and the strip that said so is gone', async () => {
+    const doc = parse(await container.renderToString(PlanGrid));
+    expect(doc.querySelector('.plan__aldo, .aldo-incl')).toBeNull();
+    expect(doc.body.textContent).not.toMatch(/Aldente Playbooks|Aldo\s+included|included with/i);
+    const aldo = [...doc.querySelectorAll('.plan')][2]!;
+    expect([...aldo.querySelectorAll('.plan__features li')].map((li) => li.textContent?.trim().split(':')[0])).toEqual(
+      expect.arrayContaining(['Search', 'Playbooks that alert the right person']),
+    );
+  });
+
+  it('gives each plan one action: the booking button on the plans a chain buys, the dark button on MCP/API', async () => {
     const doc = parse(await container.renderToString(PlanGrid));
     const ctas = [...doc.querySelectorAll('.plan a.btn')];
-    expect(ctas.map((a) => a.textContent?.trim())).toEqual(['Book a live demo', 'Book a live demo', 'Talk to us']);
-    for (const cta of ctas) expect([...cta.classList].filter((c) => /^btn--/.test(c)).sort()).toEqual(['btn--md', 'btn--primary']);
+    expect(ctas.map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+      ['Book a live demo', '/demo?plan=tab'],
+      ['Book a live demo', '/demo?plan=verification'],
+      ['Book a live demo', '/demo?plan=starter'],
+      ['Get MCP/API access', '/demo?utm_medium=partner'],
+      ['Talk to us', '/demo?plan=enterprise'],
+    ]);
+    const style = (a: Element) => [...a.classList].filter((c) => /^btn--/.test(c)).sort();
+    expect(ctas.map(style)).toEqual([
+      ['btn--md', 'btn--primary'],
+      ['btn--md', 'btn--primary'],
+      ['btn--md', 'btn--primary'],
+      ['btn--dark', 'btn--md'],
+      ['btn--md', 'btn--primary'],
+    ]);
+  });
+
+  it('marks the two plans that close the grid as wide: MCP/API and Enterprise share the last row', async () => {
+    const doc = parse(await container.renderToString(PlanGrid));
+    expect([...doc.querySelectorAll('.plan')].map((p) => p.classList.contains('plan--wide'))).toEqual([false, false, false, true, true]);
   });
 });
 

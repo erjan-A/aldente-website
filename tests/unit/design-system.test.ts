@@ -124,7 +124,6 @@ describe('design system', () => {
       'components/site/WatchDialog.astro .watch': 'a <dialog>, which Card cannot render',
       'components/site/Header.astro .nav__card': 'the header menu popover, positioned by the header',
       'components/pricing/PlanGrid.astro .plan': 'plan cards share their rows through subgrid',
-      'components/pricing/PlanGrid.astro .aldo-incl': 'a strip whose padding lines up with the plan cards above it',
       'components/home/CaseStudy.astro .case__quote': 'a two-column grid',
     };
     const found = files

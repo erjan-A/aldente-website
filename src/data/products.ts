@@ -3,7 +3,7 @@ import type { IconName } from '../components/ui/Icon.astro';
 export type ProductId = 'verify' | 'dispute' | 'tab' | 'playbooks' | 'api';
 
 export interface Product {
-  /** Exact product name: "Aldente Verify", "Aldente Dispute", "Aldente Tab", "Aldente Playbooks". */
+  /** Exact product name: "Aldente Tab", "Aldente Verify", "Aldente Dispute", "Aldo", "Aldente MCP/API". */
   name: string;
   /** The short name for tight places (the home page's contents list). */
   short: string;
@@ -17,10 +17,10 @@ export interface Product {
 }
 
 /**
- * The four products. Names come from here, so nav, pills, pricing and copy stay in step.
- * Aldente Playbooks is the former Aldo and Aldente Vision as one product: the cameras a restaurant already has,
- * read by vision AI, with answers, alerts and recurring checks in Slack. "Aldo" stays as the name of the
- * assistant that answers there; it is no longer a product.
+ * The five products. Names come from here, so nav, pills, pricing and copy stay in step.
+ * The lineup of 2026-11-25 has three sets: every order (Aldente Tab, Aldente Verify, Aldente Dispute), Aldo
+ * (Search and Playbooks) and Aldente MCP/API. Aldo's id stays 'playbooks' from the time the product was named
+ * Aldente Playbooks; the inner pages still use that name.
  */
 export const PRODUCTS: Record<ProductId, Product> = {
   verify: {

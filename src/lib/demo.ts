@@ -17,12 +17,17 @@ const DEFAULT: Omit<DemoIntent, 'plan'> = {
 };
 
 /** Every plan the demo page knows (?plan=…). A plain list, so analytics can check plans without the copy. */
-export const DEMO_PLANS = ['starter', 'vision', 'verification', 'enterprise'] as const;
+export const DEMO_PLANS = ['tab', 'starter', 'vision', 'verification', 'enterprise'] as const;
 export type DemoPlan = (typeof DEMO_PLANS)[number];
 
 export const isDemoPlan = (plan: string | null | undefined): plan is DemoPlan => (DEMO_PLANS as readonly string[]).includes(plan ?? '');
 
 const COPY: Record<DemoPlan, Omit<DemoIntent, 'plan'>> = {
+  tab: {
+    title: 'See Aldente Tab on your line.',
+    muted: 'on your line.',
+    lead: '30 minutes on how Aldente Tab rings up each order while staff build it, and how it tracks the ingredient boxes.',
+  },
   starter: {
     title: 'See Aldente Playbooks in your Slack.',
     muted: 'in your Slack.',

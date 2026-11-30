@@ -1,33 +1,26 @@
 ---
-import { ALDO_INCLUDED, PLANS } from '../../data/pricing';
+import { PLANS } from '../../data/pricing';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import ProductPill from '../ui/ProductPill.astro';
 ---
 
 <section class="plans tone-paper" aria-labelledby="plans-title">
   {/* Plan names are h3 under this h2, as on the home preview. */}
   <h2 id="plans-title" class="visually-hidden">Plans</h2>
-  <div class="container plans__inner">
+  <div class="container">
     <ul class="plans__grid" role="list">
       {
         PLANS.map((plan) => (
-          <li class:list={['plan', { 'plan--featured': plan.featured }]}>
+          <li class:list={['plan', { 'plan--featured': plan.featured, 'plan--wide': plan.wide }]}>
             <div class="plan__head">
               <h3 class="plan__name">{plan.name}</h3>
               <p class="plan__summary">{plan.summary}</p>
             </div>
-            {/* Every plan CTA books a call, so all three share the booking style (orange) and size. */}
-            <Button href={plan.cta.href} variant="primary" size="md" arrow class="plan__cta">
+            {/* A plan a chain buys books a call, so those share the booking style (orange) and size. */}
+            <Button href={plan.cta.href} variant={plan.cta.quiet ? 'dark' : 'primary'} size="md" arrow class="plan__cta">
               {plan.cta.label}
             </Button>
             <ul class="plan__features" role="list">
-              {plan.aldo && (
-                <li class="plan__aldo">
-                  <ProductPill label="Aldo" />
-                  included
-                </li>
-              )}
               {plan.features.map((feature) => (
                 <li>
                   <Icon name="check" size={16} class="plan__check" />
@@ -39,22 +32,6 @@ import ProductPill from '../ui/ProductPill.astro';
         ))
       }
     </ul>
-    <div class="aldo-incl">
-      <p class="aldo-incl__head">
-        <ProductPill label="Aldo" />
-        <span><b>Included with Aldente Verify or Aldente Playbooks.</b> The assistant that answers in Slack.</span>
-      </p>
-      <ul class="aldo-incl__list" role="list">
-        {
-          ALDO_INCLUDED.map((item) => (
-            <li>
-              <Icon name="check" size={16} />
-              {item}
-            </li>
-          ))
-        }
-      </ul>
-    </div>
   </div>
 </section>
 
@@ -63,21 +40,15 @@ import ProductPill from '../ui/ProductPill.astro';
     padding-bottom: var(--section-y);
   }
 
-  .plans__inner {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  /* One column on phones, two on tablets (the third card takes the full row, so none sits alone beside a
-     gap), three from 1024px. */
+  /* One column on phones. Two on tablets, where the fifth card takes the full row, so none sits alone beside a
+     gap. From 1024px the three product plans share the first row and the two wide plans share the second. */
   .plans__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 640px) and (max-width: 1023px) {
     .plans__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -85,15 +56,24 @@ import ProductPill from '../ui/ProductPill.astro';
     .plan:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
+
+    /* The card that takes the full row sets its list in two columns, so the list fills the card. */
+    .plan:last-child:nth-child(odd) .plan__features {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   @media (min-width: 1024px) {
     .plans__grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 
-    .plan:last-child:nth-child(odd) {
-      grid-column: auto;
+    .plan {
+      grid-column: span 2;
+    }
+
+    .plan--wide {
+      grid-column: span 3;
     }
   }
 
@@ -138,6 +118,7 @@ import ProductPill from '../ui/ProductPill.astro';
   .plan__summary {
     font-size: var(--step-small);
     color: var(--fg-2);
+    text-wrap: balance;
   }
 
   .plan--featured .plan__summary {
@@ -145,9 +126,10 @@ import ProductPill from '../ui/ProductPill.astro';
   }
 
   .plan__features {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 12px 32px;
     padding-top: 20px;
     border-top: 1px solid var(--card-line);
     font-size: var(--step-small);
@@ -158,62 +140,11 @@ import ProductPill from '../ui/ProductPill.astro';
     border-color: var(--line);
   }
 
+  /* A line that wraps breaks into even halves, so no word stands alone under it. */
   .plan__features li {
     display: flex;
     gap: 12px;
-  }
-
-  .plan__aldo {
-    align-items: center;
-    font-weight: 600;
-  }
-
-  /* Aldo comes with both products: a strip under the cards says what it brings. */
-  .aldo-incl {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px 32px;
-    /* Side padding matches the plan cards above, so the strip's content lines up with theirs. */
-    padding: var(--card-pad-m) var(--card-pad-l);
-    border-radius: var(--radius-l);
-    background: var(--card);
-    border: 1px solid var(--card-line);
-  }
-
-  .aldo-incl__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
-    max-width: 72ch;
-    color: var(--fg-2);
-  }
-
-  .aldo-incl__head b {
-    color: var(--fg);
-  }
-
-  .aldo-incl__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    font-size: var(--step-small);
-    font-weight: 500;
-    line-height: 1.4;
-  }
-
-  /* Checks sit on the first line, as in the plan lists above. */
-  .aldo-incl__list li {
-    display: flex;
-    gap: 8px;
-  }
-
-  .aldo-incl__list :global(svg) {
-    flex: none;
-    margin-top: 2px;
-    color: var(--accent);
+    text-wrap: balance;
   }
 
   /* One check colour on every plan: green is kept for verified states. */
