@@ -670,6 +670,16 @@ test.describe('product and solution heroes', () => {
     }
   });
 
+  test('/play and /play/ru, the retired game, lead to the home page, and no page shows a popup for it', async ({ page }) => {
+    for (const old of ['/play', '/play/ru']) {
+      await page.goto(old);
+      await expect(page).toHaveURL(/\/$/);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vision AI for restaurant chains.');
+    }
+    await expect(page.locator('promo-popup, dialog.promo')).toHaveCount(0);
+    await expect(page.locator('a[href^="/play"]:not([href^="/playbooks"])')).toHaveCount(0);
+  });
+
   test('/playbooks: Slack first, then a Playbook with its camera frame, then what the cameras read', async ({ page }) => {
     await page.goto('/playbooks');
     // v2: the product is Aldo, with two functions, Search and Playbooks.

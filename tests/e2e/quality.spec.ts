@@ -4,14 +4,11 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { underProductionHeaders } from './csp';
-import { PROMO_SEEN, seenPromo } from './fixtures';
 import { ROUTES } from './routes';
 
-// Keep runs offline and fast: Calendly’s scheduler never loads in tests. The promo popup has its own checks
-// (promo.spec.ts): here every page is met without it, whatever today's date.
+// Keep runs offline and fast: Calendly’s scheduler never loads in tests.
 test.beforeEach(async ({ page }) => {
   await page.route(/calendly\.com/, (route) => route.abort());
-  await page.addInitScript(seenPromo, PROMO_SEEN);
 });
 
 for (const route of ROUTES) {
