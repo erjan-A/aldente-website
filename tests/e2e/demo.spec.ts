@@ -53,8 +53,9 @@ test.describe('demo booking', () => {
       range.setStart(el.firstChild!, 0);
       range.setEnd(el.firstChild!, 3);
       const see = range.getBoundingClientRect();
+      // "Aldo", the four letters after "See ".
       range.setStart(el.firstChild!, 4);
-      range.setEnd(el.firstChild!, 11);
+      range.setEnd(el.firstChild!, 8);
       return Math.abs(range.getBoundingClientRect().top - see.top) < 2;
     });
     expect(firstLine).toBe(true);
