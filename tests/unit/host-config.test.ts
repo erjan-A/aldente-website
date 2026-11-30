@@ -39,8 +39,8 @@ describe('server configuration', () => {
     // Cloudflare, which serves the domain, adds its own page-load measuring script to every page.
     expect(csp['script-src']).toEqual(["'self'", umamiScript, new URL(RB2B.script).origin, new URL(LINKEDIN.script).origin, 'https://static.cloudflareinsights.com']);
     expect(csp['connect-src']).toEqual(["'self'", 'https:']);
-    // No blob: among the images: it was there for the game's share card, and the game is gone (2026-11-30).
-    expect(csp['img-src']).toEqual(["'self'", 'data:', 'https:']);
+    // blob: is a picture the page itself has just drawn: the game's share card (/play).
+    expect(csp['img-src']).toEqual(["'self'", 'data:', 'blob:', 'https:']);
     expect(csp['frame-src']).toEqual([calendly]);
     expect(csp['frame-ancestors']).toEqual(["'none'"]);
     // A clip that failed to load is tried again from memory (clip-rescue.ts).
@@ -77,12 +77,6 @@ describe('server configuration', () => {
     expect(site).toMatch(/location = \/analytics \{\s*return 301 \/playbooks\$is_args\$args;/);
   });
 
-  it('redirects the retired game, Order Up, to the home page', () => {
-    // Posts and messages still link to /play: the address leads home and keeps its campaign tags.
-    expect(site).toMatch(/location = \/play \{\s*return 301 \/\$is_args\$args;/);
-    expect(site).toMatch(/location = \/play\/ru \{\s*return 301 \/\$is_args\$args;/);
-  });
-
   it('caches the hashed build assets for a year and revalidates pages', () => {
     expect(site).toMatch(/location \/_astro\/ \{[^}]*max-age=31536000, immutable/);
     expect(site).toMatch(/location \/ \{[^}]*Cache-Control "no-cache"/);
@@ -117,8 +111,6 @@ describe('server configuration', () => {
       { source: '/careers', destination: '/company', type: 301 },
       { source: '/aldo', destination: '/playbooks', type: 301 },
       { source: '/analytics', destination: '/playbooks', type: 301 },
-      { source: '/play', destination: '/', type: 301 },
-      { source: '/play/ru', destination: '/', type: 301 },
     ]);
   });
 

@@ -32,8 +32,9 @@ describe('Cookie policy', () => {
       expect([...section.querySelectorAll('dt')].map(text)).toEqual(['What', 'Why', 'How long']);
     }
     expect(text(doc.getElementById('necessary')!.closest('section'))).toContain('“aldente-consent” in your browser’s local storage.');
-    // The game and its pop-up are gone (2026-11-30), and so is what the policy said they keep.
-    expect(text(doc.getElementById('necessary')!.closest('section'))).not.toMatch(/game|\/play|pop-up/i);
+    // The game keeps a little too, and says so. The pop-up that announced it is gone (2026-11-30), with its line.
+    expect(text(doc.getElementById('necessary')!.closest('section'))).toContain('Our game at /play keeps your progress, your sound setting and your language choice in local storage');
+    expect(text(doc.getElementById('necessary')!.closest('section'))).not.toMatch(/pop-up/i);
     expect(doc.querySelector('.legal__prose button[data-cookie-settings]')).not.toBeNull();
     expect(text(doc.getElementById('change-your-mind')!.closest('section'))).toContain('Open cookie settings at any time');
     expect(doc.querySelector('.legal__prose a[href="mailto:support@aldenteai.com"]')).not.toBeNull();

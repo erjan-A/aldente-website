@@ -55,6 +55,21 @@ docker run -d --name aldente-website -p 8080:80 --restart unless-stopped aldente
 
 The container serves plain HTTP on port 8080 with the same nginx rules. Put it behind the server's HTTPS proxy, and redirect `www` and `http://` to `https://aldenteai.com` there.
 
+## The game (Order Up: Night Shift)
+
+The site ships the game: `/play` in English, `/play/ru` in Russian. A deploy of the site is all it needs.
+
+- A browser that asks for Russian before English is sent from `/play` to `/play/ru` (`public/play/lang.js`). `/play?lang=en` keeps English, `/play?lang=ru` asks for Russian.
+- The game's source is its own repo, `erjan-A/order-up-night-shift`. After a change there, build it (`./build.sh`) and bring it in:
+
+  ```sh
+  npm run game:sync -- ../order-up-night-shift/play
+  npm run verify
+  ```
+
+  `tools/game/sync.mjs` rewrites the two pages for this site's Content-Security-Policy (scripts in files, fonts served from `/play/fonts`) and copies the art and the sound. Do not copy the game repo's `play/` folder to the server by hand: its pages use inline scripts, which the policy refuses.
+- Game visits and events count in the site's Umami site (`public/play/track.js`), on the production hosts only.
+
 ## Check
 
 ```sh
@@ -68,7 +83,7 @@ It checks every page, redirect, the 404, security headers, caching and compressi
 - **Video:** Safari and iPhones play a video only from byte ranges. The host must answer a `Range` request for `/media/*.mp4` with `206`, uncompressed and with `Content-Length` (nginx does this by default; a CDN that compresses `.mp4` does not). The smoke test checks it. Where a host answers `200`, the page turns on `public/clip-sw.js`, which serves the ranges itself; keep that file at the site root.
 - **DNS:** A/AAAA records for `aldenteai.com` and `www.aldenteai.com` point to the server.
 - **Updates:** rebuild and upload `dist/` again (or rebuild the image). If a file in `deploy/nginx/` changed in the release (new redirects, a new host in the CSP), copy the snippets again and reload nginx, as in the first install; then run the smoke test. Pages revalidate on every visit; hashed files in `/_astro/` are cached for a year.
-- **Security headers** live in `deploy/nginx/snippets/aldente-headers.conf`. The CSP allows scripts from Umami, RB2B, LinkedIn and Cloudflare, frames from Calendly, and requests and images to any https host; after changing it, run `npm run verify`.
+- **Security headers** live in `deploy/nginx/snippets/aldente-headers.conf`. The CSP allows scripts from Umami, RB2B, LinkedIn and Cloudflare, frames from Calendly, requests and images to any https host, and pictures a page draws itself (the game's share card); after changing it, run `npm run verify`.
 - **Booking:** “Book a live demo” opens `/demo`, where Calendly's calendar is on the page. The sticky button in the corner of every other page opens the same calendar in a panel (`src/components/site/BookDemo.astro`); Calendly is asked for nothing until a visitor opens it. The Calendly link is `SITE.calendly` in `src/data/site.ts`. In Umami a click on the sticky button is a “CTA click” with section “sticky button”.
 - **Integrations:** the home page's logos of POS, delivery, HR, inventory and chat systems are listed in `src/data/integrations.ts`, their files in `src/assets/integrations/`. To add or drop a system, edit the list and the same list in `tests/unit/components.test.ts`. A logo is the vendor's own SVG, saved as published. The field is drawn for eighteen logos (three rows of six); keep the count a multiple of six.
 - **HSTS** is off. Turn it on once HTTPS works for both hostnames (instructions in `aldenteai.com.conf`).

@@ -7,7 +7,6 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file', inlineStylesheets: 'auto' },
   // The old Aldo and Aldente Vision pages lead to the Aldo page, /playbooks.
-  // The game Order Up is retired (2026-11-30): its two addresses lead home.
-  redirects: { '/aldo': '/playbooks', '/analytics': '/playbooks', '/play': '/', '/play/ru': '/' },
+  redirects: { '/aldo': '/playbooks', '/analytics': '/playbooks' },
   integrations: [sitemap()],
 });
