@@ -9,7 +9,7 @@ export interface DemoIntent {
   lead: string;
 }
 
-// "starter" and "vision" both open the Playbooks demo (the plan names are older than the product's).
+// "starter" and "vision" both open the Aldo demo (the plan names are older than the product's).
 const DEFAULT: Omit<DemoIntent, 'plan'> = {
   title: 'See Aldente on your restaurants.',
   muted: 'on your restaurants.',
@@ -29,14 +29,14 @@ const COPY: Record<DemoPlan, Omit<DemoIntent, 'plan'>> = {
     lead: '30 minutes on how Aldente Tab rings up each order while staff build it, and how it tracks the ingredient boxes.',
   },
   starter: {
-    title: 'See Aldente Playbooks in your Slack.',
+    title: 'See Aldo in your Slack.',
     muted: 'in your Slack.',
     lead: '30 minutes. We show Aldo in Slack with questions like yours, and how a first Playbook is set up.',
   },
   vision: {
-    title: 'See Aldente Playbooks on your cameras.',
+    title: 'See Aldo on your cameras.',
     muted: 'on your cameras.',
-    lead: '30 minutes on what Aldente Playbooks reads from the cameras you already have, with answers and alerts in Slack.',
+    lead: '30 minutes on what Aldo reads from the cameras you already have, with answers and alerts in Slack.',
   },
   verification: {
     title: 'See Aldente Verify on your menu.',
@@ -50,10 +50,7 @@ const COPY: Record<DemoPlan, Omit<DemoIntent, 'plan'>> = {
   },
 };
 
-/**
- * Keeps "Aldente Verify" on one line in headings (a no-break space inside the name). "Aldente Playbooks" is
- * too long for that: held together, it would leave "See" alone on the first line.
- */
+/** Keeps "Aldente Verify" on one line in headings (a no-break space inside the name). */
 export const keepNames = (text: string): string => text.replace(/Aldente Verify/g, 'Aldente\u00a0Verify');
 
 /** The heading in two parts: the claim in full ink, then the muted ending. */

@@ -71,7 +71,7 @@ describe('server configuration', () => {
     expect(site).toMatch(/location = \/careers \{\s*return 301 \/company;/);
   });
 
-  it('redirects the retired Aldo and Aldente Vision pages to Aldente Playbooks', () => {
+  it('redirects the retired Aldo and Aldente Vision pages to the Aldo page (/playbooks)', () => {
     // The old addresses keep their campaign tags.
     expect(site).toMatch(/location = \/aldo \{\s*return 301 \/playbooks\$is_args\$args;/);
     expect(site).toMatch(/location = \/analytics \{\s*return 301 \/playbooks\$is_args\$args;/);

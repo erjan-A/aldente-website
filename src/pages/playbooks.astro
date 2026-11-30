@@ -12,13 +12,13 @@ import Faq from '../components/ui/Faq.astro';
 import { LINKS } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-// Aldente Playbooks is the former Aldo and Aldente Vision as one product. Aldo stays as the name of the
+// The product is Aldo, with two functions, Search and Playbooks (the lineup of 2026-11-25). Aldo is also the name of the
 // assistant in Slack. The page follows the work: ask in Slack, save it as a Playbook, see what the cameras read.
 const demoPlan = 'starter';
 
 const faq = [
   { q: 'What can Aldo see?', a: 'Whatever your connected cameras see, plus your orders, staff and other connected records.' },
-  { q: 'Do I need new cameras?', a: 'No. Aldente Playbooks works with most existing IP cameras.' },
+  { q: 'Do I need new cameras?', a: 'No. Aldo works with most existing IP cameras.' },
   { q: 'What counts as a Playbook?', a: 'One saved task with its schedule or trigger. Questions are unlimited on every plan.' },
   { q: 'Can I control who gets which alerts?', a: 'Yes. Each Playbook names its channel or person, and access follows roles and locations.' },
   { q: 'Does it know who the guests are?', a: 'No. It counts new and returning guests without names attached.' },
@@ -26,7 +26,7 @@ const faq = [
 ---
 
 <BaseLayout
-  title="Aldente Playbooks, your cameras in Slack"
+  title="Aldo, your cameras in Slack"
   description="Ask a question in Slack and your cameras answer. Tell Aldo what to watch once, and it runs as a Playbook at every location, every shift."
 >
   <PageHero
@@ -49,5 +49,5 @@ const faq = [
   <Connections padTop product={null} tone="surface" />
   <HowWeStart tone="dark" />
   <Faq items={faq} />
-  <Cta title="Put Aldo on your next shift." text="See Aldente Playbooks in a 30-minute demo, with questions like yours." plan={demoPlan} />
+  <Cta title="Put Aldo on your next shift." text="See Aldo in a 30-minute demo, with questions like yours." plan={demoPlan} />
 </BaseLayout>

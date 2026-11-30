@@ -699,7 +699,7 @@ test.describe('product and solution heroes', () => {
     await expect(page.locator('body')).not.toContainText(/Aldente Vision|Chief of Staff|tablet/i);
   });
 
-  test('/playbooks books the Aldente Playbooks demo', async ({ page }) => {
+  test('/playbooks books the Aldo demo', async ({ page }) => {
     await page.goto('/playbooks');
     await expect(page.locator('.page-hero .btn--primary')).toHaveAttribute('href', '/demo?plan=starter');
     await expect(page.locator('.cta').getByRole('link', { name: 'Book a live demo' })).toHaveAttribute('href', '/demo?plan=starter');

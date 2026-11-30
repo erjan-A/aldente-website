@@ -19,8 +19,7 @@ export interface Product {
 /**
  * The five products. Names come from here, so nav, pills, pricing and copy stay in step.
  * The lineup of 2026-11-25 has three sets: every order (Aldente Tab, Aldente Verify, Aldente Dispute), Aldo
- * (Search and Playbooks) and Aldente MCP/API. Aldo's id stays 'playbooks' from the time the product was named
- * Aldente Playbooks; the inner pages still use that name.
+ * (Search and Playbooks) and Aldente MCP/API. Aldo's id stays 'playbooks', from the product's former name.
  */
 export const PRODUCTS: Record<ProductId, Product> = {
   verify: {

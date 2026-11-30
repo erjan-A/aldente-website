@@ -45,7 +45,7 @@ test.describe('demo booking', () => {
   test('keeps the plan heading in two tones, with "See" on the product’s line', async ({ page }) => {
     await page.goto('/demo?plan=vision');
     const h1 = page.getByRole('heading', { level: 1 });
-    await expect(h1).toHaveText('See Aldente Playbooks on your cameras.');
+    await expect(h1).toHaveText('See Aldo on your cameras.');
     await expect(h1.locator('span')).toHaveText('on your cameras.');
     // "See" never sits alone on the first line.
     const firstLine = await h1.evaluate((el) => {
@@ -76,9 +76,9 @@ test.describe('demo booking', () => {
     }
   });
 
-  test('names Aldente Playbooks and Aldo in Slack for a visitor from the Playbooks page', async ({ page }) => {
+  test('names Aldo in Slack for a visitor from the Aldo page', async ({ page }) => {
     await page.goto('/demo?plan=starter');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('See Aldente Playbooks in your Slack.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('See Aldo in your Slack.');
     await expect(page.getByText('We show Aldo in Slack with questions like yours', { exact: false })).toBeVisible();
   });
 
