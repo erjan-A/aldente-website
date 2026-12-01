@@ -97,8 +97,9 @@ for path in / /demo /no-such-page; do
 done
 # The LinkedIn tag (loaded after consent) needs its host in the CSP: an old snippet would block it silently.
 expect_header / Content-Security-Policy "snap.licdn.com"
-# RB2B's script host, and clips played from memory.
-expect_header / Content-Security-Policy "ddwl4m2hdecbv.cloudfront.net"
+# Apollo's tracker script host: an old header would block the tracker silently.
+expect_header / Content-Security-Policy "assets.apollo.io"
+# Clips played from memory.
 expect_header / Content-Security-Policy "media-src 'self' blob:"
 # The game's share card is a picture the page draws itself.
 expect_header / Content-Security-Policy "img-src 'self' data: blob: https:"

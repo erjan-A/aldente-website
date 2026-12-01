@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ANALYTICS, LINKEDIN, RB2B } from '../../src/data/analytics';
+import { ANALYTICS, APOLLO, LINKEDIN } from '../../src/data/analytics';
 import { SITE } from '../../src/data/site';
 import { securityHeaders } from '../../deploy/headers';
 
@@ -26,7 +26,7 @@ describe('server configuration', () => {
     expect(headers['X-Frame-Options']).toBe('DENY');
   });
 
-  it('lets the CSP run scripts from Umami, RB2B, LinkedIn and Cloudflare only, frame Calendly only, and send requests and images to any https host', () => {
+  it('lets the CSP run scripts from Umami, LinkedIn, Apollo and Cloudflare only, frame Calendly only, and send requests and images to any https host', () => {
     const csp = Object.fromEntries(
       headers['Content-Security-Policy']!.split(';').map((d) => {
         const [name, ...values] = d.trim().split(/\s+/);
@@ -37,7 +37,13 @@ describe('server configuration', () => {
     const calendly = new URL(SITE.calendly).origin;
     expect(csp['default-src']).toEqual(["'self'"]);
     // Cloudflare, which serves the domain, adds its own page-load measuring script to every page.
-    expect(csp['script-src']).toEqual(["'self'", umamiScript, new URL(RB2B.script).origin, new URL(LINKEDIN.script).origin, 'https://static.cloudflareinsights.com']);
+    expect(csp['script-src']).toEqual(["'self'", umamiScript, new URL(LINKEDIN.script).origin, new URL(APOLLO.script).origin, 'https://static.cloudflareinsights.com']);
+    // When Apollo turns person-level tracking on, its tracker asks for LiveIntent's identity script, which sets cookies and
+    // matches the visitor to an email hash. The policies describe neither, so that host stays off the list: the browser
+    // refuses the script.
+    expect(headers['Content-Security-Policy']).not.toContain('liadm.com');
+    // RB2B's script left the site on 2026-12-01 (owner's decision), and its host left the list with it.
+    expect(headers['Content-Security-Policy']).not.toContain('cloudfront.net');
     expect(csp['connect-src']).toEqual(["'self'", 'https:']);
     // blob: is a picture the page itself has just drawn: the game's share card (/play).
     expect(csp['img-src']).toEqual(["'self'", 'data:', 'blob:', 'https:']);

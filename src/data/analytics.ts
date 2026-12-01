@@ -13,11 +13,18 @@ export const ANALYTICS = {
   hosts: ['aldenteai.com', 'www.aldenteai.com'],
 } as const;
 
-const RB2B_KEY = '1N5W0HJLDLO5';
-
-/** RB2B visitor identification (see src/scripts/visitor-id.ts). The key is not a secret: it appears in every page. */
-export const RB2B = {
-  script: `https://ddwl4m2hdecbv.cloudfront.net/b/${RB2B_KEY}/${RB2B_KEY}.js.gz`,
+/**
+ * Apollo.io website visitor tracking (see src/scripts/apollo-tracker.ts): recognises the companies that visit, for sales. The
+ * script stores an anonymous ID in the browser's local storage and sets no cookies itself; the host that serves it sets
+ * Cloudflare's bot cookie (__cf_bm, on apollo.io, 30 minutes). The app ID is not a secret: it appears in every page.
+ *
+ * Company level only (owner's decision, 2026-12-01). When Apollo turns person-level tracking on for a tracker, its script also
+ * asks for LiveIntent's identity script (d-code.liadm.com), which sets cookies and matches the visitor to an email hash. The CSP
+ * does not list that host, so the browser refuses it. Before listing it, say so in the cookie policy and the privacy policy.
+ */
+export const APOLLO = {
+  appId: '6af768cd8d2edd00206d9c44',
+  script: 'https://assets.apollo.io/micro/website-tracker/tracker.iife.js',
 } as const;
 
 /**

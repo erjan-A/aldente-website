@@ -22,7 +22,7 @@ describe('Cookie policy', () => {
   it('uses the legal page layout and keeps every category and note', async () => {
     const doc = await page('/cookies', 'cookies');
     expect(text(doc.querySelector('h1'))).toBe('Cookie policy. Kept short.');
-    expect(text(doc.querySelector('.page-hero__lead'))).toMatch(/Updated 30\sNovember 2026\.$/);
+    expect(text(doc.querySelector('.page-hero__lead'))).toMatch(/Updated 1\sDecember 2026\.$/);
     const sections = [...doc.querySelectorAll('.legal__section h2')];
     expect(sections.map(text)).toEqual(['Necessary', 'Marketing', 'Visit counting', 'Other sites', 'Change your mind', 'Questions']);
     expect([...doc.querySelectorAll('.legal__toc a')].map((a) => a.getAttribute('href'))).toEqual(sections.map((h) => `#${h.id}`));
@@ -35,9 +35,31 @@ describe('Cookie policy', () => {
     // The game keeps a little too, and says so. The pop-up that announced it is gone (2026-11-30), with its line.
     expect(text(doc.getElementById('necessary')!.closest('section'))).toContain('Our game at /play keeps your progress, your sound setting and your language choice in local storage');
     expect(text(doc.getElementById('necessary')!.closest('section'))).not.toMatch(/pop-up/i);
+    // Apollo's tracker: what its script stores, the one cookie its servers set, and where to ask for removal.
+    const other = text(doc.getElementById('other-sites')!.closest('section'));
+    expect(other).toContain('Apollo.io, our sales data provider, recognises the companies that visit this site, for sales.');
+    expect(other).toContain('Its script stores an anonymous ID in your browser’s local storage, and its servers set a short-lived security cookie (Cloudflare’s “__cf_bm”).');
+    expect(other).not.toContain('sets no cookies');
+    // RB2B's script left the site on 2026-12-01, and its paragraph with it.
+    expect(text(doc.body)).not.toMatch(/RB2B|retention\.com/);
+    expect(doc.querySelector('.legal__prose a[href="https://www.apollo.io/privacy-policy/remove"]')).not.toBeNull();
     expect(doc.querySelector('.legal__prose button[data-cookie-settings]')).not.toBeNull();
     expect(text(doc.getElementById('change-your-mind')!.closest('section'))).toContain('Open cookie settings at any time');
     expect(doc.querySelector('.legal__prose a[href="mailto:support@aldenteai.com"]')).not.toBeNull();
+  });
+});
+
+describe('Privacy policy', () => {
+  it('names Apollo.io where it lists who recognises visitors, and RB2B nowhere', async () => {
+    const doc = await page('/privacy', 'privacy');
+    const section = (id: string) => text(doc.getElementById(id)!.closest('section'));
+    expect(text(doc.querySelector('.legal__summary'))).toContain('Apollo.io, a provider we use, recognises the companies that visit this site, for sales.');
+    expect(section('information-we-collect')).toContain('Its script stores an anonymous ID in your browser’s local storage and sends Apollo.io the pages you visit.');
+    expect(section('how-we-use-it')).toContain('recognise the companies that visit this website and contact them about Aldente');
+    expect(section('sharing')).toContain('Apollo.io, to recognise the companies that visit this website, for sales.');
+    expect(doc.querySelector('.legal__prose a[href="https://www.apollo.io/privacy-policy/remove"]')).not.toBeNull();
+    // RB2B's script left the site on 2026-12-01: no line about it, its opt-out pages or email matching stays.
+    expect(text(doc.body)).not.toMatch(/RB2B|retention\.com|data partners|association with your email/);
   });
 });
 
