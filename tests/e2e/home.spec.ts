@@ -1,15 +1,16 @@
+import { CLIPS, clip as address } from '../../src/lib/media';
 import { expect, test } from './fixtures';
 
 test('a product clip scrolled past before it had loaded still plays by itself later, in a loop and without controls', async ({ page }) => {
   // A slow clip: the visitor reaches it and scrolls on before it starts.
-  await page.route('**/media/tab.mp4', async (route) => {
+  await page.route('**/media/tab.mp4*', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1200));
     await route.continue();
   });
   await page.goto('/');
   // The first order sheet's clip.
   const clip = page.locator('#tab loop-video video');
-  await expect(clip).toHaveAttribute('src', '/media/tab.mp4');
+  await expect(clip).toHaveAttribute('src', address('tab'));
   await clip.scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -61,13 +62,26 @@ test.describe('home page', () => {
     expect(errors).toEqual([]);
   });
 
+  test('asks for the hero film\'s poster at once: it is the largest thing on the first screen', async ({ page }) => {
+    // Measured 2026-12-01 on a slow phone: the poster painted at 3.0 s without this line and at 1.3 s with it.
+    const poster = await page.locator('film-chapters.hm video').getAttribute('poster');
+    const preload = page.locator('head link[rel="preload"][as="image"]');
+    await expect(preload).toHaveCount(1);
+    await expect(preload).toHaveAttribute('href', poster!);
+    await expect(preload).toHaveAttribute('fetchpriority', 'high');
+    // Only the home page has the film; another page preloads no picture.
+    await page.goto('/pricing');
+    await expect(page.locator('head link[rel="preload"][as="image"]')).toHaveCount(0);
+  });
+
   test('plays the hero film by itself: one film without controls, and a bar of two sets under it', async ({ page }) => {
     const player = page.locator('film-chapters.hm');
     const film = player.locator('video');
     await expect(player).toHaveAttribute('data-playing', '');
     // One film: the footage alone, with its text alternative.
     await expect(film).toHaveCount(1);
-    await expect(film).toHaveAttribute('src', '/media/film-stage.mp4');
+    // The address carries the clip's version, so the host can keep it for a year.
+    await expect(film).toHaveAttribute('src', address('film-stage'));
     await expect(film).toHaveAttribute('aria-label', /^Aldente at work, product by product/);
     // The script does the playing, so the film loses its controls.
     await expect(film).not.toHaveAttribute('controls');
@@ -175,12 +189,12 @@ test.describe('home page', () => {
   test('the clip worker answers a byte-range request with that part of the file', async ({ page, request }) => {
     // Safari plays a video only from byte ranges. On a host that sends the whole file instead, the page turns
     // this worker on (clip-rescue.ts) and it cuts the ranges out of the whole file.
-    const whole = await (await request.get('/media/tab-line.mp4')).body();
+    const whole = await (await request.get('/media/dispute.mp4')).body();
     const result = await page.evaluate(async () => {
       await navigator.serviceWorker.register('/clip-sw.js');
       if (!navigator.serviceWorker.controller) await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
       const part = async (range: string) => {
-        const response = await fetch('/media/tab-line.mp4', { headers: { Range: range } });
+        const response = await fetch('/media/dispute.mp4', { headers: { Range: range } });
         return { status: response.status, range: response.headers.get('content-range'), type: response.headers.get('content-type'), bytes: [...new Uint8Array(await response.arrayBuffer())] };
       };
       return { head: await part('bytes=0-1'), middle: await part('bytes=1000-1015'), tail: await part('bytes=-8'), open: await part('bytes=231000-'), past: await part('bytes=99999999-') };
@@ -197,12 +211,13 @@ test.describe('home page', () => {
   });
 
   test('serves the clips small enough to start at once', async ({ request }) => {
-    // The clips the pages play (the hero film, one per order sheet, Aldo, Aldente MCP/API in two cuts), then
-    // the ones the build still ships.
-    for (const clip of ['film-stage', 'tab', 'verify', 'dispute', 'aldo-chat', 'mcp-api', 'mcp-api-tall', 'watch', 'tab-line', 'verify-station']) {
-      const response = await request.head(`/media/${clip}.mp4`);
-      expect(response.status(), clip).toBe(200);
-      expect(Number(response.headers()['content-length']), clip).toBeLessThan(3_000_000);
+    // The clips the pages play (the hero film, one per order sheet, Aldo, Aldente MCP/API in two cuts): the
+    // build ships no other (src/lib/media.test.ts).
+    expect([...CLIPS].sort()).toEqual(['aldo-chat', 'dispute', 'film-stage', 'mcp-api', 'mcp-api-tall', 'tab', 'verify']);
+    for (const name of CLIPS) {
+      const response = await request.head(address(name));
+      expect(response.status(), name).toBe(200);
+      expect(Number(response.headers()['content-length']), name).toBeLessThan(3_000_000);
     }
   });
 
@@ -378,9 +393,9 @@ test.describe('product chapters', () => {
     await expect(sheets.locator('h3')).toHaveText(['Orders rung up while staff build them.', 'Every order checked before pickup.', 'Every refund claim answered with proof.']);
     await expect(sheets.locator('.pill')).toHaveText(['Aldente Tab', 'Aldente Verify', 'Aldente Dispute']);
     expect(await sheets.locator('video').evaluateAll((videos) => videos.map((video) => video.getAttribute('src')))).toEqual([
-      '/media/tab.mp4',
-      '/media/verify.mp4',
-      '/media/dispute.mp4',
+      address('tab'),
+      address('verify'),
+      address('dispute'),
     ]);
     for (const id of ['tab', 'verify', 'dispute']) await expect(page.locator(`#${id} .features > li`), id).toHaveCount(3);
     // The measured numbers, the same as in the customer results lower on the page.
@@ -462,7 +477,7 @@ test.describe('product chapters', () => {
     await expect(aldo.locator('.sheet')).toHaveCount(1);
     await expect(aldo.getByRole('heading', { level: 2 })).toHaveText('Aldo, your chief of staff. Always on, never blinking.');
     await expect(aldo.locator('.features b')).toHaveText(['Search', 'Playbooks']);
-    await expect(aldo.locator('video')).toHaveAttribute('src', '/media/aldo-chat.mp4');
+    await expect(aldo.locator('video')).toHaveAttribute('src', address('aldo-chat'));
     expect(await aldo.locator('a').evaluateAll((as) => as.map((a) => [a.textContent!.trim(), a.getAttribute('href')]))).toEqual([['See Aldo', '/playbooks']]);
 
     const api = page.locator('#mcp-api');
@@ -470,9 +485,9 @@ test.describe('product chapters', () => {
     await expect(api.getByRole('heading', { level: 2 })).toHaveText('Give your software and AI agents eyes in every store. By webhook, API call or MCP.');
     // Two cuts of one clip, and the screen shows one of them: the wide cut, or the stacked cut on a phone.
     const cuts = api.locator('video');
-    expect(await cuts.evaluateAll((videos) => videos.map((video) => video.getAttribute('src')))).toEqual(['/media/mcp-api.mp4', '/media/mcp-api-tall.mp4']);
+    expect(await cuts.evaluateAll((videos) => videos.map((video) => video.getAttribute('src')))).toEqual([address('mcp-api'), address('mcp-api-tall')]);
     const shown = await cuts.evaluateAll((videos) => videos.filter((video) => video.getBoundingClientRect().width > 0).map((video) => video.getAttribute('src')));
-    expect(shown).toEqual([page.viewportSize()!.width < 640 ? '/media/mcp-api-tall.mp4' : '/media/mcp-api.mp4']);
+    expect(shown).toEqual([page.viewportSize()!.width < 640 ? address('mcp-api-tall') : address('mcp-api')]);
     // The developer product's action asks for access; it is counted as a partner request.
     expect(await api.locator('a').evaluateAll((as) => as.map((a) => [a.textContent!.trim(), a.getAttribute('href')]))).toEqual([
       ['Get MCP/API access', '/demo?utm_medium=partner'],

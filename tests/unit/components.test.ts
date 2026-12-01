@@ -12,6 +12,7 @@ import SlackMessage from '../../src/components/slack/SlackMessage.astro';
 import SlackWindow from '../../src/components/slack/SlackWindow.astro';
 import { PLAYBOOKS } from '../../src/data/playbooks';
 import { FOOTER, NAV_GROUPS, SITE, isNavMenu } from '../../src/data/site';
+import { clip } from '../../src/lib/media';
 
 let container: AstroContainer;
 
@@ -176,7 +177,8 @@ describe('Home hero and CTA band', () => {
     expect(doc.querySelector('media-tabs')).toBeNull();
     expect(doc.querySelectorAll('[role="tab"], [role="tablist"], [role="tabpanel"]')).toHaveLength(0);
     const videos = [...player.querySelectorAll('video')];
-    expect(videos.map((v) => v.getAttribute('src'))).toEqual(['/media/film-stage.mp4']);
+    // The clip's address carries its version (src/lib/media.ts), so the host can keep it for a year.
+    expect(videos.map((v) => v.getAttribute('src'))).toEqual([clip('film-stage')]);
     // The film works without the script: controls, a poster, a text alternative, silent and inline.
     for (const attr of ['controls', 'muted', 'loop', 'playsinline', 'poster', 'aria-label']) expect(videos[0]!.hasAttribute(attr), attr).toBe(true);
     expect(videos[0]!.getAttribute('preload')).toBe('metadata');
@@ -996,7 +998,7 @@ describe('Home chapter sheets (v2 prototype)', () => {
     expect(title.textContent?.replace(/\s+/g, ' ').trim()).toBe('Aldo, your chief of staff. Always on, never blinking.');
     expect(sheet.querySelector('.sheet__head .pill')?.textContent?.trim()).toBe('Aldo');
     // The white Slack window stands on the sheet's dark stage.
-    expect([...sheet.querySelectorAll('.sheet__media--stage video')].map((video) => video.getAttribute('src'))).toEqual(['/media/aldo-chat.mp4']);
+    expect([...sheet.querySelectorAll('.sheet__media--stage video')].map((video) => video.getAttribute('src'))).toEqual([clip('aldo-chat')]);
     // The two functions, each with its one line.
     const modes = [...sheet.querySelectorAll('.sheet__features .features--row > li')];
     expect(modes.map((mode) => mode.querySelector('b')?.textContent)).toEqual(['Search', 'Playbooks']);
@@ -1023,7 +1025,7 @@ describe('Home chapter sheets (v2 prototype)', () => {
     const title = sheet.querySelector('.sheet__head h2#mcp-api-title')!;
     expect(title.textContent?.replace(/\s+/g, ' ').trim()).toBe('Give your software and AI agents eyes in every store. By webhook, API call or MCP.');
     expect(sheet.querySelector('.sheet__head .pill')?.textContent?.trim()).toBe('Aldente MCP/API');
-    expect([...sheet.querySelectorAll('.sheet__media video')].map((video) => video.getAttribute('src'))).toEqual(['/media/mcp-api.mp4', '/media/mcp-api-tall.mp4']);
+    expect([...sheet.querySelectorAll('.sheet__media video')].map((video) => video.getAttribute('src'))).toEqual([clip('mcp-api'), clip('mcp-api-tall')]);
     expect(sheet.querySelector('.sheet__media--stage')).toBeNull();
     expect(sheet.querySelector('.sheet__foot')?.textContent?.trim()).toBe('For POS, ordering, kiosk and delivery platforms, and for AI agents such as Claude.');
     const links = [...sheet.querySelectorAll('a[href]')];

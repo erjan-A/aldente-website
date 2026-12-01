@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import clipWide from '../../assets/images/clip-mcp-api.jpg';
 import clipTall from '../../assets/images/clip-mcp-api-tall.jpg';
 import { LINKS } from '../../data/site';
+import { clip } from '../../lib/media';
 import Button from '../ui/Button.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Sheet from '../ui/Sheet.astro';
@@ -33,10 +34,10 @@ const alt =
       />
       <Fragment slot="media">
         <loop-video class="api__clip api__clip--wide">
-          <video src="/media/mcp-api.mp4" poster={wide.src} width="1866" height="666" muted loop playsinline controls preload="none" aria-label={alt}></video>
+          <video src={clip('mcp-api')} poster={wide.src} width="1866" height="666" muted loop playsinline controls preload="none" aria-label={alt}></video>
         </loop-video>
         <loop-video class="api__clip api__clip--tall">
-          <video src="/media/mcp-api-tall.mp4" poster={tall.src} width="720" height="1378" muted loop playsinline controls preload="none" aria-label={alt}></video>
+          <video src={clip('mcp-api-tall')} poster={tall.src} width="720" height="1378" muted loop playsinline controls preload="none" aria-label={alt}></video>
         </loop-video>
       </Fragment>
       <p slot="foot" class="api__for">For POS, ordering, kiosk and delivery platforms, and for AI agents such as Claude.</p>

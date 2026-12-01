@@ -57,7 +57,7 @@
         ]
       },
       {
-        "source": "!/_astro/**",
+        "source": "!/@(_astro|media)/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -67,6 +67,15 @@
       },
       {
         "source": "/_astro/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/media/**",
         "headers": [
           {
             "key": "Cache-Control",

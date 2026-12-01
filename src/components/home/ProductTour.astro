@@ -24,6 +24,10 @@ import SectionHeader from '../ui/SectionHeader.astro';
  * minutes for Verify, an evidence pack being built for Dispute, and for Playbooks a Slack channel where a
  * manager asks once, Aldo saves the Playbook and later posts the camera view. Each is drawn in its final
  * state. Tab shows its walkthrough clip instead, played by <loop-video> while it is on screen.
+ *
+ * No page uses the tour since version 2 of the site. Two of its clips (/media/verify-station.mp4 and
+ * /media/tab-line.mp4) left the build on 2026-12-01 with the other clips no page plays; they are in the site's
+ * git history. Before the tour goes back on a page, put them back and add them to CLIPS in src/lib/media.ts.
  */
 interface Block {
   id: ProductId;

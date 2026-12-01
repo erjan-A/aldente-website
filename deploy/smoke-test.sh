@@ -70,13 +70,20 @@ expect_redirect /aldo /playbooks
 expect_redirect /analytics /playbooks
 
 echo "Clips"
-for clip in verify dispute tab watch tab-line verify-station; do
+for clip in film-stage tab verify dispute aldo-chat mcp-api mcp-api-tall; do
   expect_status "/media/$clip.mp4" 200
 done
 # Safari and iPhones play a video only from byte ranges: the host must answer "Range" with 206, uncompressed.
-# Where it answers 200, the page falls back to its clip worker, which in-app browsers do not run.
-got=$(curl -s -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-1' "$BASE/media/watch.mp4")
-if [ "$got" = "206" ]; then pass "/media/watch.mp4 answers a byte range (206)"; else fail "/media/watch.mp4 must answer a byte range with 206 for Safari, got $got (serve .mp4 uncompressed, with Content-Length)"; fi
+# Where it answers 200, the page falls back to its clip worker, which in-app browsers do not run, and Safari
+# then gets each clip whole before it plays. The request is the one Safari makes: it asks for the file as it
+# is ("identity"). A host that keeps its files gzipped (Firebase Hosting) unpacks the clip on the way and
+# cannot cut a range out of it: see the README, "Video".
+got=$(curl -s -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-1' -H 'Accept-Encoding: identity' "$BASE/media/film-stage.mp4")
+if [ "$got" = "206" ]; then pass "/media/film-stage.mp4 answers a byte range (206)"; else fail "/media/film-stage.mp4 must answer a byte range with 206 for Safari, got $got (serve .mp4 uncompressed, with Content-Length)"; fi
+# A clip's address carries a version of its bytes, so the host tells browsers to keep it for a year.
+expect_header /media/film-stage.mp4 Cache-Control immutable
+versioned=$(curl -s "$BASE/" | grep -o '/media/film-stage\.mp4?v=[0-9a-f]*' | head -n 1)
+if [ -n "$versioned" ]; then expect_status "$versioned" 200; else fail "the home page does not name the hero film with its version (/media/film-stage.mp4?v=...)"; fi
 expect_status /clip-sw.js 200
 
 echo "Missing pages"

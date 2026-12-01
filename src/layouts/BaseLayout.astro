@@ -18,9 +18,14 @@ interface Props {
   description?: string;
   /** The page has a "Watch it work" button (the home hero): ship the dialog it opens. */
   watch?: boolean;
+  /**
+   * The address of the largest picture on the page's first screen, when the browser would find it late (a
+   * video's poster). The page then asks for it at once, ahead of the pictures lower down.
+   */
+  preloadImage?: string;
 }
 
-const { title, description = SITE.description, watch = false } = Astro.props;
+const { title, description = SITE.description, watch = false, preloadImage } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.tagline}`;
 const path = pagePath(Astro.url.pathname);
 const canonical = new URL(path, Astro.site);
@@ -48,6 +53,7 @@ const organization = {
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={onestLatin} as="font" type="font/woff2" crossorigin />
+    {preloadImage && <link rel="preload" href={preloadImage} as="image" fetchpriority="high" />}
     <meta name="theme-color" content="#0b0b0b" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />

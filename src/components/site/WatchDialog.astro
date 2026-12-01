@@ -8,6 +8,10 @@ import Button from '../ui/Button.astro';
  * The overview film ("Watch it work"), opened by any link marked data-watch. One per page, in the layout.
  * v2 prototype: it is the hero's film (Tab, Verify, Dispute, Aldo Search, Aldo Playbooks) in full size with controls; it
  * has no sound. Under the video sits the next step, the booking: focus moves to it when the video ends.
+ *
+ * No page uses the dialog since 2026-11-27, and its clip (/media/film.mp4) left the build on 2026-12-01 with the
+ * other clips no page plays. Before the dialog goes back on a page, render the film again and add it to CLIPS
+ * in src/lib/media.ts.
  */
 const poster = await getImage({ src: clipFilm, width: 1280, format: 'webp' });
 ---

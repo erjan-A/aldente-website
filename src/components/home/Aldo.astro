@@ -2,6 +2,7 @@
 import { getImage } from 'astro:assets';
 import clipChat from '../../assets/images/clip-aldo-chat.jpg';
 import { PRODUCTS } from '../../data/products';
+import { clip } from '../../lib/media';
 import Button from '../ui/Button.astro';
 import FeatureList, { type Feature } from '../ui/FeatureList.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
@@ -27,7 +28,7 @@ const poster = await getImage({ src: clipChat, width: 720, format: 'webp' });
       <SectionHeader slot="head" id="aldo-title" product="playbooks" title="Aldo, your chief of staff." muted="Always on, never blinking." />
       <loop-video slot="media" class="aldo__clip">
         <video
-          src="/media/aldo-chat.mp4"
+          src={clip('aldo-chat')}
           poster={poster.src}
           width="720"
           height="900"

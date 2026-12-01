@@ -8,6 +8,7 @@ import Card from '../components/ui/Card.astro';
 import Faq from '../components/ui/Faq.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import { LINKS } from '../data/site';
+import { clip } from '../lib/media';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const poster = await getImage({ src: clipTab, width: 1280, format: 'webp' });
@@ -53,7 +54,7 @@ const faq = [
       <loop-video>
       <video
         class="scene__video"
-        src="/media/tab.mp4"
+        src={clip('tab')}
         poster={poster.src}
         width="1280"
         height="658"

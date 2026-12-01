@@ -1,8 +1,8 @@
 ---
-import { getImage } from 'astro:assets';
-import clipFilm from '../../assets/images/clip-film-stage.jpg';
 import { EVENTS } from '../../data/analytics';
 import { FILM_CHAPTERS, FILM_SETS } from '../../data/film';
+import { filmPoster } from '../../lib/film-poster';
+import { clip } from '../../lib/media';
 import Icon from '../ui/Icon.astro';
 
 /**
@@ -19,14 +19,14 @@ import Icon from '../ui/Icon.astro';
  * <loop-video> plays the film while it is on screen (a click on it pauses it too); <film-chapters> keeps the
  * bar in step with it. The developer product has its own chapter lower on the page and is not in the film.
  */
-const poster = await getImage({ src: clipFilm, width: 1280, format: 'webp' });
+const poster = await filmPoster();
 const alt =
   'Aldente at work, product by product. Six cameras in one store: serving line, packing station, counter, kitchen, dining room, pickup shelf. Aldente Tab: a camera over a serving line rings up each scoop; 8% more orders in the peak hour. Aldente Verify: a camera at the packing station checks each item into the bag; 87% fewer wrong orders. Aldente Dispute: a refund claim is answered with the item photos and the packing video. Aldo Search: a manager asks in Slack when the counter line went over six guests, and Aldo answers with the stores, the times and the clip. Aldo Playbooks: the manager sets the task once, and the shift lead is alerted the next day.';
 ---
 
 <film-chapters class="hm" data-track={EVENTS.heroView}>
   <loop-video class="hm__clip">
-    <video src="/media/film-stage.mp4" poster={poster.src} width="1280" height="658" muted loop playsinline controls preload="metadata" aria-label={alt}></video>
+    <video src={clip('film-stage')} poster={poster.src} width="1280" height="658" muted loop playsinline controls preload="metadata" aria-label={alt}></video>
   </loop-video>
   <div class="hm__bar">
     <div class="hm__sets">

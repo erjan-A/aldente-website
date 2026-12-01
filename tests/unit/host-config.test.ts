@@ -77,8 +77,10 @@ describe('server configuration', () => {
     expect(site).toMatch(/location = \/analytics \{\s*return 301 \/playbooks\$is_args\$args;/);
   });
 
-  it('caches the hashed build assets for a year and revalidates pages', () => {
+  it('caches the hashed build assets and the clips for a year and revalidates pages', () => {
     expect(site).toMatch(/location \/_astro\/ \{[^}]*max-age=31536000, immutable/);
+    // A clip's address carries a version of its bytes (src/lib/media.ts), so it can be kept as long.
+    expect(site).toMatch(/location \/media\/ \{[^}]*max-age=31536000, immutable/);
     expect(site).toMatch(/location \/ \{[^}]*Cache-Control "no-cache"/);
   });
 
@@ -105,7 +107,10 @@ describe('server configuration', () => {
     // Every header of the nginx snippet, word for word: one policy, whatever the host.
     expect(sent('**')).toEqual(headers);
     expect(sent('/_astro/**')).toEqual({ 'Cache-Control': 'public, max-age=31536000, immutable' });
-    expect(sent('!/_astro/**')).toEqual({ 'Cache-Control': 'no-cache' });
+    expect(sent('/media/**')).toEqual({ 'Cache-Control': 'public, max-age=31536000, immutable' });
+    // All else is revalidated. No address gets two Cache-Control rules.
+    expect(sent('!/@(_astro|media)/**')).toEqual({ 'Cache-Control': 'no-cache' });
+    expect(firebase.headers.filter((rule) => rule.headers.some((h) => h.key === 'Cache-Control')).map((rule) => rule.source)).toEqual(['!/@(_astro|media)/**', '/_astro/**', '/media/**']);
     expect(firebase.redirects).toEqual([
       { source: '/about', destination: '/company', type: 301 },
       { source: '/careers', destination: '/company', type: 301 },

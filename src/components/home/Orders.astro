@@ -5,6 +5,7 @@ import clipDispute from '../../assets/images/clip-dispute.jpg';
 import clipTab from '../../assets/images/clip-tab.jpg';
 import clipVerify from '../../assets/images/clip-verify.jpg';
 import { PRODUCTS, type ProductId } from '../../data/products';
+import { clip } from '../../lib/media';
 import Button from '../ui/Button.astro';
 import FeatureList, { type Feature } from '../ui/FeatureList.astro';
 import ProductPill from '../ui/ProductPill.astro';
@@ -43,7 +44,7 @@ const rows: Row[] = [
     ],
     value: '8%',
     unit: 'more orders in the peak hour',
-    src: '/media/tab.mp4',
+    src: clip('tab'),
     poster: clipTab,
     alt: 'Aldente Tab: an overhead camera on a serving line follows one box, logs each scoop, and the ticket is on the register before the guest pays.',
   },
@@ -57,7 +58,7 @@ const rows: Row[] = [
     ],
     value: '87%',
     unit: 'fewer wrong orders',
-    src: '/media/verify.mp4',
+    src: clip('verify'),
     poster: clipVerify,
     alt: 'Aldente Verify at a packing station: the camera reads the receipt, checks each item as staff put it into the bag, and marks the order verified.',
   },
@@ -71,7 +72,7 @@ const rows: Row[] = [
     ],
     value: '1–2 hours',
     unit: 'a day saved on searching footage',
-    src: '/media/dispute.mp4',
+    src: clip('dispute'),
     poster: clipDispute,
     alt: 'The Aldente dashboard after pickup: an order with a refund claim, a photo of every item with its time, and the packing video matched to the order.',
   },
