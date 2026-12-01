@@ -394,6 +394,69 @@ test.describe('product chapters', () => {
     ]);
   });
 
+  test('on a wide screen an order sheet lists its features under its promise, beside a clip as tall as the sheet; with less room they stand in a row under the clip', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'A phone sets the sheet in one column');
+    // Owner, 2026-12-01: on the desktop the three features stand lined up under the title.
+    const measure = () =>
+      page.locator('#products article.sheet').evaluateAll((sheets) =>
+        sheets.map((sheet) => {
+          const box = (el: Element) => {
+            const { left, top, right, bottom } = el.getBoundingClientRect();
+            return { left, top, right, bottom };
+          };
+          const part = (selector: string) => box(sheet.querySelector(selector)!);
+          return {
+            id: sheet.id,
+            sheet: box(sheet),
+            head: part('.sheet__head'),
+            promise: part('h3'),
+            clip: part('video'),
+            figure: part('.sheet__foot'),
+            link: part('.sheet__link'),
+            features: [...sheet.querySelectorAll('.features > li')].map(box),
+          };
+        }),
+      );
+
+    for (const width of [1360, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const { id, sheet, head, promise, clip, figure, link, features } of await measure()) {
+        const at = `${id} at ${width}px`;
+        expect(features, at).toHaveLength(3);
+        // One under another, in the words' column: the first under the promise, the last above the figure.
+        for (const [i, feature] of features.entries()) {
+          expect(Math.abs(feature.left - promise.left), at).toBeLessThanOrEqual(1);
+          expect(feature.right, at).toBeLessThan(clip.left);
+          expect(feature.top, at).toBeGreaterThanOrEqual(i ? features[i - 1]!.bottom : promise.bottom);
+        }
+        // The same space as between the sheet's other parts, or more: the free space stands above the figure.
+        expect(figure.top - features[2]!.bottom, at).toBeGreaterThanOrEqual(24);
+        // The link closes the words' column, close under the figure.
+        expect(link.top, at).toBeGreaterThanOrEqual(figure.bottom);
+        expect(Math.abs(link.left - promise.left), at).toBeLessThanOrEqual(1);
+        // The clip stands alone, from the sheet's top to its foot: level with the head at the top, and the
+        // link's words (12 px inside the link) on its last line.
+        expect(Math.abs(clip.top - head.top), at).toBeLessThanOrEqual(1);
+        expect(Math.abs(link.bottom - 12 - clip.bottom), at).toBeLessThanOrEqual(1);
+        expect(Math.abs(sheet.bottom - clip.bottom - (clip.top - sheet.top)), at).toBeLessThanOrEqual(1);
+      }
+    }
+
+    for (const width of [1100, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const { id, clip, figure, features } of await measure()) {
+        const at = `${id} at ${width}px`;
+        // A row under the clip, as wide as the clip; the figure's foot is the clip's foot.
+        for (const feature of features) {
+          expect(feature.top, at).toBeGreaterThanOrEqual(clip.bottom);
+          expect(Math.abs(feature.top - features[0]!.top), at).toBeLessThanOrEqual(1);
+          expect(feature.left, at).toBeGreaterThanOrEqual(clip.left - 1);
+        }
+        expect(Math.abs(figure.bottom - clip.bottom), at).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
   test('Aldo and Aldente MCP/API are chapters of their own: one sheet each, with its clip and one action', async ({ page }) => {
     const aldo = page.locator('#aldo');
     await expect(aldo.locator('.sheet')).toHaveCount(1);

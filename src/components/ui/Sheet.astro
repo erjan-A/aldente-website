@@ -10,15 +10,18 @@ import Card from './Card.astro';
  *   head      the pill and the title: an h3 for a product in a set, a SectionHeader for a whole chapter
  *   media     the clip. The sheet gives every video in this cell its corner (on the video itself, so the
  *             keyboard's focus ring shows around it)
- *   features  a FeatureList in a row
+ *   features  a FeatureList in a row (a wide landscape sheet sets its items one under another)
  *   foot      the one statement at the foot: a measured number, example questions, who it is for
  *   link      the one action
  *
  *   shape  the clip's shape sets the grid:
  *     'landscape' (default)  from 1000 px the words stand in four parts of twelve and the clip in eight: the
  *                            head level with the clip's top, the foot with its bottom; under the clip the
- *                            features, and the link level with them. From 640 px one column, the foot and
- *                            the link on the last line. It takes all five parts, and a text link.
+ *                            features, and the link level with them. From 1360 px all the words stand in
+ *                            the first column (the features one under another below the head, the link
+ *                            under the foot) and the clip stands alone, from the sheet's top to its foot.
+ *                            From 640 px one column, the foot and the link on the last line. It takes all
+ *                            five parts, and a text link.
  *     'portrait'             from 1000 px the words stand in seven parts and the tall clip in five, from the
  *                            sheet's top to its foot: the features follow the head; the foot and the link
  *                            share the last line, level with the clip's foot (a text link). From 640 px
@@ -288,6 +291,39 @@ const { shape = 'landscape', as = 'article', stage = false, class: className, ..
     .sheet--portrait > .sheet__link {
       margin-bottom: -12px;
       padding-left: 16px;
+    }
+  }
+
+  /* A landscape clip with room beside it (owner, 2026-12-01): the features leave the strip under the clip and
+     stand one under another below the head. The first column carries all the words, in three parts of ten,
+     and the clip stands alone in seven, from the sheet's top to its foot: the head is level with the clip's
+     top, and the link's words stand on the line of its foot. The space the words leave free stands above the
+     foot. Under 1360 px the words would be taller than the clip, so the strip under the clip stays. */
+  @media (min-width: 1360px) {
+    .card.sheet--landscape {
+      grid-template-columns: minmax(320px, 3fr) minmax(0, 7fr);
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas:
+        'head media'
+        'features media'
+        'foot media'
+        'link media';
+    }
+
+    .sheet--landscape > .sheet__features {
+      align-self: start;
+    }
+
+    .sheet--landscape > .sheet__features :global(.features--row) {
+      grid-auto-flow: row;
+      gap: 12px;
+    }
+
+    /* The link is 44 px tall for the finger, so its words stand 12 px inside it: the offsets set it close
+       under the foot and its words on the clip's last line. */
+    .sheet--landscape > .sheet__link {
+      align-self: end;
+      margin-block: -12px;
     }
   }
 </style>
