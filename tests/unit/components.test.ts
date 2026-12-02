@@ -360,9 +360,9 @@ describe('Home sections consistency', () => {
     const tiles = [...doc.querySelectorAll('.tile')];
     expect(tiles.map((t) => text(t.querySelector('.pill')))).toEqual(['Aldente Tab', 'Aldente Verify', 'Aldente Dispute']);
     expect(tiles.map((t) => text(t.querySelector('.tile__value')))).toEqual([
-      '8% more orders at peak',
-      '87% fewer wrong orders',
-      '1–2 hours a day saved',
+      '8%+ more orders at peak',
+      '~87% fewer wrong orders',
+      '1–2+ hours a day saved',
     ]);
     // Each result is one short line of the same kind, and none names where it was measured.
     const lines = tiles.map((t) => text(t.querySelector('.tile__text'))!);
@@ -664,6 +664,9 @@ describe('Voices', () => {
     const doc = parse(await container.renderToString(Voices));
     expect(doc.querySelectorAll('blockquote')).toHaveLength(3);
     expect(doc.querySelector('.voices__side')?.querySelectorAll('figure')).toHaveLength(2);
+    // The section holds customers' words only: the team line and its logos stand on the About page's top.
+    expect(doc.querySelector('.team')).toBeNull();
+    expect(doc.querySelectorAll('img')).toHaveLength(0);
   });
 
   it('quotes customers from different chain formats, never by name', async () => {
@@ -866,7 +869,7 @@ describe('Footer', () => {
     expect(contacts.map((a) => a.getAttribute('href'))).toEqual(['mailto:support@aldenteai.com', SITE.phoneHref, SITE.linkedin]);
     expect(contacts.every((a) => a.querySelector('svg'))).toBe(true);
     expect(doc.querySelector('.footer__social')).toBeNull();
-    // The four link columns, and the five product links each with its product's icon, as in the header menu.
+    // The four link columns. The five product links are plain names: no icon stands before them (owner, 2026-12-02).
     const columns = [...grid.querySelectorAll('.footer__cols > div')];
     expect(columns.map((col) => col.querySelector('h2')?.textContent)).toEqual(['Products', 'Solutions', 'Company', 'Legal']);
     const product = columns[0]!;
@@ -877,7 +880,8 @@ describe('Footer', () => {
       'Aldo',
       'Aldente MCP/API',
     ]);
-    expect([...product.querySelectorAll('a')].map((a) => Boolean(a.querySelector('svg')))).toEqual([true, true, true, true, true]);
+    expect(product.querySelectorAll('svg')).toHaveLength(0);
+    expect(grid.querySelectorAll('.footer__cols svg')).toHaveLength(0);
     // The wordmark is decoration.
     expect(doc.querySelector('.footer__mark')?.getAttribute('aria-hidden')).toBe('true');
   });
@@ -891,7 +895,7 @@ describe('Aldente Verify', () => {
       '1. Aldente Verify',
       '2. Aldente Dispute',
     ]);
-    expect([...doc.querySelectorAll('.loop__result b')].map((b) => b.textContent)).toEqual(['87%', 'Ready']);
+    expect([...doc.querySelectorAll('.loop__result b')].map((b) => b.textContent)).toEqual(['~87%', 'Ready']);
   });
 
   it('tells Aldente Dispute in four steps under its own pill and ships the finished story for no-JS and reduced motion', async () => {

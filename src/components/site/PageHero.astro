@@ -9,6 +9,8 @@ import ProductPill from '../ui/ProductPill.astro';
  *   media    optional visual. With it, >=1024px becomes a split: the title across the full width, then the
  *            lead and buttons left (6/12) beside the media (6/12). Below 1024px it stacks: copy, then media.
  *            Use align="left" with media.
+ *            With mediaPlace="beside" the media stands beside the whole copy, title included, from 900px
+ *            (the About page's pile of photos); the title then uses --step-h1-split.
  */
 interface Props {
   /** Which product the page is about, shown as a pill above the title. */
@@ -18,15 +20,18 @@ interface Props {
   lead?: string;
   align?: 'left' | 'center';
   tone?: 'dark' | 'paper';
+  /** Where the media stands on a wide screen: under the title, beside the lead (the default), or beside all of the copy. */
+  mediaPlace?: 'under-title' | 'beside';
 }
 
-const { product, title, muted, lead, align = 'left', tone = 'dark' } = Astro.props;
+const { product, title, muted, lead, align = 'left', tone = 'dark', mediaPlace = 'under-title' } = Astro.props;
 const hasMedia = Astro.slots.has('media');
-const split = hasMedia;
+const beside = hasMedia && mediaPlace === 'beside';
+const split = hasMedia && !beside;
 const hasExtra = Astro.slots.has('default');
 ---
 
-<section class:list={['page-hero', `tone-${tone}`, `page-hero--${align}`, { 'page-hero--split': split }]}>
+<section class:list={['page-hero', `tone-${tone}`, `page-hero--${align}`, { 'page-hero--split': split, 'page-hero--beside': beside }]}>
   <div class="container page-hero__inner">
     <div class="page-hero__copy">
       {product && <ProductPill product={product} />}
@@ -177,6 +182,33 @@ const hasExtra = Astro.slots.has('default');
 
     .page-hero--split .page-hero__media {
       grid-column: 7 / span 6;
+    }
+  }
+
+  /* Media beside the whole copy (under it on a phone). The media hangs over the hero's lower edge by 8% of
+     its width, onto the section under it, so the two grounds read as one table. */
+  .page-hero--beside .page-hero__media {
+    position: relative;
+    z-index: 1;
+    margin-bottom: calc(-8% - clamp(40px, 5vw, 64px));
+  }
+
+  /* Wide screens: two equal columns. The copy is centred on the media; the title shares its row with the
+     media, so it takes the smaller step and never runs under it. */
+  @media (min-width: 900px) {
+    .page-hero--beside .page-hero__inner {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(32px, 4vw, 64px);
+      align-items: center;
+    }
+
+    .page-hero--beside .page-hero__media {
+      align-self: end;
+    }
+
+    .page-hero--beside h1 {
+      font-size: var(--step-h1-split);
     }
   }
 

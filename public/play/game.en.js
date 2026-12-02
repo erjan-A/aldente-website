@@ -1013,9 +1013,9 @@ function report(fromStore) {
     <div class="r-tiles"><div class="r-tile"><b>${right}/${N}</b><span>orders right</span></div><div class="r-tile"><b>${G.rating.toFixed(2)}${dr ? `<i class="${dr > 0 ? 'up' : 'dn'}">${dr > 0 ? '+' : '−'}${Math.abs(dr).toFixed(2)}</i>` : ''}</b><span>store rating</span></div><div class="r-tile"><b class="${G.lost ? 'neg' : ''}">${money(G.lost)}</b><span>lost to refunds</span></div></div>
     <button class="btn primary wide" type="button" data-a="share">Share your rank</button>
     <div class="card with"><h3>A real shift is harder</h3>
-      <ul class="w-st"><li><b>7–8%</b>of delivery orders went out wrong at one chain location</li><li><b>$170 a day</b>10 wrong orders at a $17 check, before the gift card</li><li><b>1–2 hours a day</b>searching footage, collecting evidence and disputing refunds</li></ul>
+      <ul class="w-st"><li><b>7–8%</b>of delivery orders went out wrong at one chain location</li><li><b>$170 a day</b>10 wrong orders at a $17 check, before the gift card</li><li><b>1–2+ hours a day</b>searching footage, collecting evidence and disputing refunds</li></ul>
       <h3>The same rush with Aldente</h3>
-      <p><b>Tab</b>Rings up orders while staff build them. At a 225-store chain: 8% more orders in the peak hour.</p>
+      <p><b>Tab</b>Rings up orders while staff build them. At a 225-store chain: 8%+ more orders in the peak hour.</p>
       <p><b>Verify</b>Checks each order before it leaves. One store with about 200 orders a day went from 14 to 16 wrong orders a day to about 2.</p>
       <p><b>Dispute</b>Builds the evidence pack for each claim: packing clip, item check, handoff time.</p>
       <a class="btn dark wide" href="${DEMO_URL}" target="_blank" rel="noopener" data-t="demo_click">Book a live demo</a>

@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import type { PilePhoto } from '../../data/company';
+
+/**
+ * A loose pile of photo prints, as if dropped on a table. Each print has its own place (--x, --y: its top left
+ * corner, in % of the pile), width (--w, in % of the pile's width) and turn (--turn). A later print lies on an
+ * earlier one. The pile keeps one shape at every width, so a phone shows the same composition as a wide screen.
+ */
+interface Props {
+  photos: PilePhoto[];
+  /** What the pile shows, for a screen reader. */
+  label: string;
+}
+
+const { photos, label } = Astro.props;
+---
+
+<ul class="pile" role="list" aria-label={label}>
+  {
+    photos.map((photo) => (
+      <li class="pile__print" style={`--x:${photo.x}%;--y:${photo.y}%;--w:${photo.w}%;--turn:${photo.turn}deg`}>
+        <Image src={photo.src} alt={photo.alt} widths={[240, 360, 540, 720]} sizes="(min-width: 900px) 26vw, 52vw" quality={72} loading="eager" />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .pile {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+    aspect-ratio: 10 / 11;
+  }
+
+  /* A print: the photo with a thin paper edge, lifted off the ground by its shadow. */
+  .pile__print {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: var(--w);
+    padding: clamp(4px, 0.6vw, 8px);
+    border-radius: var(--radius-xs);
+    background: var(--paper-card);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.4),
+      0 16px 32px -8px rgb(0 0 0 / 0.55);
+    rotate: var(--turn);
+    transition:
+      rotate 0.4s var(--ease-out),
+      scale 0.4s var(--ease-out);
+  }
+
+  .pile__print img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* A pointer picks a print up: it comes to the top and lies straight. */
+  @media (hover: hover) {
+    .pile__print:hover {
+      z-index: 1;
+      rotate: 0deg;
+      scale: 1.05;
+    }
+  }
+</style>

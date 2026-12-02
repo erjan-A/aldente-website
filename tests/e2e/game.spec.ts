@@ -81,8 +81,8 @@ for (const [route, label] of [
 }
 
 for (const [route, title, figures] of [
-  ['/play', 'A real shift is harder', ['7–8%', '$170 a day', '1–2 hours a day']],
-  ['/play/ru', 'Настоящая смена сложнее', ['7–8%', '$170 в день', '1–2 часа в день']],
+  ['/play', 'A real shift is harder', ['7–8%', '$170 a day', '1–2+ hours a day']],
+  ['/play/ru', 'Настоящая смена сложнее', ['7–8%', '$170 в день', '1–2+ часа в день']],
 ] as const) {
   test(`${route} ends on what a real shift costs, the products and the site’s address`, async ({ page }) => {
     test.setTimeout(60_000);

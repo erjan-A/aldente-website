@@ -84,6 +84,47 @@ describe('Page heroes', () => {
   });
 });
 
+describe('About us', () => {
+  it('opens with the claim beside a loose pile of photos, then says who we are, with the logos', async () => {
+    const doc = await page('/company', 'company');
+    const sections = [...doc.querySelectorAll('main > section')].map((s) => s.className.split(' ')[0]);
+    // Who we are, why we started, where we are today, what customers say, then the two ways to reach us.
+    expect(sections).toEqual(['page-hero', 'crew', 'problem', 'so-far', 'voices', 'careers', 'cta']);
+    const hero = doc.querySelector('.page-hero')!;
+    expect(hero.classList.contains('page-hero--beside')).toBe(true);
+    // The claim is about how we work, as the photos beside it show (owner, 2026-12-02: copy rewritten).
+    expect(text(hero.querySelector('h1'))).toBe('Built in restaurant kitchens, for the people who run them.');
+    expect(text(hero.querySelector('.page-hero__lead'))).toBe(
+      'Aldente is vision AI for restaurant chains. It checks every order before it leaves, builds the evidence pack for each refund claim and rings up orders while staff build them.',
+    );
+    // The pile: real photos, each described, each with its own place and its own turn (owner, 2026-12-02).
+    const prints = [...hero.querySelectorAll('.page-hero__media .pile__print')];
+    expect(prints.length).toBeGreaterThanOrEqual(5);
+    for (const print of prints) expect(print.querySelector('img')!.getAttribute('alt')!.length).toBeGreaterThan(20);
+    const turns = prints.map((print) => print.getAttribute('style')!.match(/--turn:(-?[\d.]+)deg/)![1]);
+    expect(new Set(turns).size).toBe(turns.length);
+    expect(turns.every((turn) => Math.abs(Number(turn)) <= 9)).toBe(true);
+    // The team line stands near the top, once: the hero's lead and the customers' section do not repeat it.
+    const crew = doc.querySelector('.crew')!;
+    expect(text(crew.querySelector('h2'))).toBe('Restaurant operators and engineers from the best in both.');
+    expect(text(crew.querySelector('.head__lead'))).toBe('We ran operations at P.F. Chang’s and KFC, and built technology at Apple, LinkedIn and NVIDIA.');
+    expect([...crew.querySelectorAll('.crew__logos img')].map((img) => img.getAttribute('alt'))).toEqual([
+      'P.F. Chang’s',
+      'KFC',
+      'LinkedIn',
+      'Apple',
+      'NVIDIA',
+      'Carnegie Mellon University',
+      'United Nations',
+    ]);
+    expect(text(hero.querySelector('.page-hero__lead'))).not.toMatch(/operators and engineers/);
+    expect(doc.querySelector('.voices .team')).toBeNull();
+    // The figures in their public form, as on the home page's proof line.
+    expect(text(doc.querySelector('.so-far'))).toBe('Today Aldente runs in 200+ restaurant locations, with 2M+ orders served. At one location, wrong orders fell by ~87%.');
+    expect(text(doc.querySelector('.careers p'))).toBe('We’re hiring engineers and operators who like to work close to the kitchen. Write to support@aldenteai.com.');
+  });
+});
+
 describe('Sticky booking button', () => {
   it('stands on every page but the booking page: a link that works without scripts, and a calendar that waits', async () => {
     const doc = await page('/order-verification', 'order-verification');

@@ -1,18 +1,13 @@
 ---
-import { Image } from 'astro:assets';
-import { TEAM_LOGOS } from '../../data/logos';
-import { retina } from '../../lib/images';
 import Card from '../ui/Card.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 
 interface Props {
-  /** Add the team line and logos (the company page). */
-  team?: boolean;
   /** The section's ground: paper on the company page (the default), or dark. */
   tone?: 'dark' | 'paper';
 }
 
-const { team = false, tone = 'paper' } = Astro.props;
+const { tone = 'paper' } = Astro.props;
 
 // Customers in the chain formats Aldente sells to, one per product: Aldo, Aldente Dispute, Aldente Verify.
 const feature = {
@@ -56,23 +51,6 @@ const quotes = [
         }
       </div>
     </div>
-    {
-      team && (
-        <div class="team" id="team">
-          <p class="team__line">
-            <b>Restaurant operators and engineers from the best in both.</b>{' '}
-            <span>Our team has run operations at P.F. Chang’s and KFC and built technology at Apple, LinkedIn and NVIDIA.</span>
-          </p>
-          <ul class="team__logos" role="list">
-            {TEAM_LOGOS.map((logo) => (
-              <li>
-                <Image src={logo.src} alt={logo.name} height={logo.height} densities={retina(logo.src)} class={logo.treatment && `logo--${logo.treatment}`} style={`height:${logo.height}px`} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )
-    }
   </div>
 </section>
 
@@ -193,50 +171,5 @@ const quotes = [
 
   .voices__side {
     display: contents;
-  }
-
-  .team {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    padding-top: 24px;
-  }
-
-  .team__line {
-    max-width: 56ch;
-    font-size: var(--step-body);
-  }
-
-  .team__line span {
-    color: var(--fg-2);
-  }
-
-  .team__logos {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 28px 48px;
-  }
-
-  .team__logos img {
-    width: auto;
-    opacity: 0.8;
-  }
-
-  .logo--silhouette {
-    filter: brightness(0);
-  }
-
-  .logo--mono {
-    filter: grayscale(1);
-  }
-
-  @media (max-width: 600px) {
-    .team__logos {
-      display: grid;
-      grid-template-columns: repeat(3, auto);
-      justify-content: space-between;
-      gap: 24px 16px;
-    }
   }
 </style>

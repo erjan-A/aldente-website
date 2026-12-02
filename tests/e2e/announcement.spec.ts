@@ -80,7 +80,7 @@ test('the announcement says the same on every screen: the news and its number', 
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
     const announcement = page.locator(bar);
-    await expect(announcement.locator('.announce__text').first(), `${width}px`).toHaveText('Our new product, Aldente Tab, is out. It added 8% more orders in the peak hour.');
+    await expect(announcement.locator('.announce__text').first(), `${width}px`).toHaveText('Our new product, Aldente Tab, is out. It added 8%+ more orders in the peak hour.');
     await expect(announcement.locator('.announce__text').first(), `${width}px`).toBeVisible();
     // Still one line, with the link beside it and nothing past the screen's edge.
     expect((await announcement.boundingBox())!.height, `${width}px`).toBe(40);

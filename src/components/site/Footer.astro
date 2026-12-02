@@ -13,7 +13,8 @@ const contacts: { label: string; href: string; icon: IconName; external?: boolea
 
 <footer class="footer">
   <div class="container">
-    {/* One ruled grid: the brand cell, then the four link columns, hairlines between them. */}
+    {/* One ruled grid: the brand cell, then the four link columns, hairlines between them. The link columns
+        are plain names: icons stand only before the three contacts (owner, 2026-12-02). */}
     <div class="footer__grid">
       <div class="footer__brand">
         <p class="footer__tagline">{SITE.tagline}</p>
@@ -33,15 +34,12 @@ const contacts: { label: string; href: string; icon: IconName; external?: boolea
       <nav class="footer__cols" aria-label="Footer">
         {
           FOOTER.map((col) => (
-            <div class:list={{ 'footer__col--icons': col.links.some((link) => link.icon) }}>
+            <div>
               <h2 class="footer__title">{col.title}</h2>
               <ul role="list">
                 {col.links.map((link) => (
                   <li>
-                    <a href={link.href}>
-                      {link.icon && <Icon name={link.icon} size={16} />}
-                      {link.label}
-                    </a>
+                    <a href={link.href}>{link.label}</a>
                   </li>
                 ))}
               </ul>
@@ -144,11 +142,6 @@ const contacts: { label: string; href: string; icon: IconName; external?: boolea
   .footer__cols > div:nth-child(n + 3) {
     padding-left: 12px;
     border-left: 1px solid var(--line);
-  }
-
-  /* In a column of icons, a link without one starts where the others' words do. */
-  .footer__col--icons a:not(:has(svg)) {
-    padding-left: 24px;
   }
 
   .footer__title {

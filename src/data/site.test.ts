@@ -68,7 +68,7 @@ describe('LINKS', () => {
 describe('ANNOUNCEMENT', () => {
   it('says the new product, Aldente Tab, is out, and leads to its page', () => {
     expect(ANNOUNCEMENT).toEqual({
-      text: 'Our new product, Aldente Tab, is out. It added 8% more orders in the peak hour.',
+      text: 'Our new product, Aldente Tab, is out. It added 8%+ more orders in the peak hour.',
       cta: 'Learn more',
       href: '/tab',
     });

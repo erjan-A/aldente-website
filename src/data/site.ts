@@ -31,7 +31,7 @@ export const LINKS = {
 /** The line above the header on every page (AnnounceBar). One message at a time; set to null to remove the bar. */
 /** The same sentence on every screen; below 768px it runs past as a news line. */
 export const ANNOUNCEMENT: { text: string; cta: string; href: string } | null = {
-  text: 'Our new product, Aldente Tab, is out. It added 8% more orders in the peak hour.',
+  text: 'Our new product, Aldente Tab, is out. It added 8%+ more orders in the peak hour.',
   cta: 'Learn more',
   href: '/tab',
 };
@@ -106,11 +106,11 @@ export const NAV_GROUPS: NavGroup[] = [
   { label: 'Pricing', href: LINKS.pricing },
 ];
 
-export const FOOTER: { title: string; links: (NavItem & { icon?: IconName })[] }[] = [
+export const FOOTER: { title: string; links: NavItem[] }[] = [
   {
     title: 'Products',
     links: [
-      ...PRODUCT_IDS.map((id) => ({ label: PRODUCTS[id].name, href: PRODUCTS[id].href, icon: PRODUCTS[id].icon })),
+      ...PRODUCT_IDS.map((id) => ({ label: PRODUCTS[id].name, href: PRODUCTS[id].href })),
     ],
   },
   {

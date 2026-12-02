@@ -288,7 +288,7 @@ test.describe('home page', () => {
 
   test('shows one result per lead product and three quotes', async ({ page }) => {
     const results = page.locator('#results');
-    await expect(results.locator('.tile__value b')).toHaveText(['8%', '87%', '1–2 hours']);
+    await expect(results.locator('.tile__value b')).toHaveText(['8%+', '~87%', '1–2+ hours']);
     await expect(results.locator('blockquote')).toHaveCount(3);
     // A result and its quote are one card: the quote starts right under its result, in the same column.
     const pairs = await results.locator('.tile').evaluateAll((cards) =>
@@ -399,7 +399,7 @@ test.describe('product chapters', () => {
     ]);
     for (const id of ['tab', 'verify', 'dispute']) await expect(page.locator(`#${id} .features > li`), id).toHaveCount(3);
     // The measured numbers, the same as in the customer results lower on the page.
-    await expect(sheets.locator('.sheet__foot b')).toHaveText(['8%', '87%', '1–2 hours']);
+    await expect(sheets.locator('.sheet__foot b')).toHaveText(['8%+', '~87%', '1–2+ hours']);
     // One link a sheet, to the product's own page; no booking button in the chapter.
     const links = await sheets.locator('a').evaluateAll((as) => as.map((a) => [a.textContent!.trim(), a.getAttribute('href')]));
     expect(links).toEqual([
@@ -573,7 +573,7 @@ test.describe('Tab page', () => {
     await expect(page.locator('.page-hero .pill')).toHaveText('Aldente Tab');
     await expect(page.locator('.steps h3')).toHaveText(['The camera sees each scoop', 'The register adds the item', 'The guest pays']);
     // The result is a figure with its line, not a number set as a heading.
-    await expect(page.locator('.result__figure')).toHaveText('8%');
+    await expect(page.locator('.result__figure')).toHaveText('8%+');
     await expect(page.getByRole('heading', { name: 'More orders in the peak hour' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Ingredient box tracking' })).toBeVisible();
     await expect(page.locator('body')).not.toContainText(/concept demo|sample data|for illustration|generated footage/i);
