@@ -37,7 +37,7 @@ const isSlack = (name: string) => name.startsWith('components/slack/') || name =
 /** The site's own layout: shared components, chrome, pages, and the home page's sections. */
 const isLayout = (name: string) =>
   /^(components\/(ui|site|pricing)\/|pages\/|layouts\/|styles\/global\.css$)/.test(name) ||
-  /^components\/home\/(Hero|HeroMedia|LogoBand|ProofBar|Problem|Integrations|Results|Cta|CaseStudy|Voices)\.astro$/.test(name);
+  /^components\/home\/(Hero|HeroMedia|LogoBand|ProofBar|Integrations|Results|Cta|CaseStudy|Voices)\.astro$/.test(name);
 
 function declarations(css: string, property: RegExp): string[] {
   return [...css.matchAll(new RegExp(`(?<![-\\w])(?:${property.source})\\s*:\\s*([^;{}]+);`, 'g'))].map((m) => m[1]!.trim());

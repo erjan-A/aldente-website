@@ -90,7 +90,7 @@ for (const [route, title, figures] of [
     await page.waitForFunction(() => !!(window as unknown as { __ou?: unknown }).__ou);
     await playShift(page);
     const card = page.locator('.card.with');
-    // The website's own figures (the Problem section), above the products.
+    // The cost figures (on the website's About page until 2026-12-02), above the products.
     await expect(card.locator('h3').first()).toHaveText(title);
     await expect(card.locator('.w-st b')).toHaveText([...figures]);
     await expect(card.locator('h3')).toHaveCount(2);

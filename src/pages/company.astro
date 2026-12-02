@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import Cta from '../components/home/Cta.astro';
-import Problem from '../components/home/Problem.astro';
 import Voices from '../components/home/Voices.astro';
 import PageHero from '../components/site/PageHero.astro';
 import PhotoPile from '../components/site/PhotoPile.astro';
@@ -12,6 +11,13 @@ import { TEAM_LOGOS } from '../data/logos';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { retina } from '../lib/images';
+
+/** The width a logo is drawn at, from its own height and shape: its place in the row is as wide. */
+const drawnWidth = (logo: (typeof TEAM_LOGOS)[number]) => Math.round((logo.height * logo.src.width) / logo.src.height);
+/** On a narrow screen the logos stand in two rows, four then three. The wider row sets how far all shrink. */
+const FIRST_ROW = 4;
+const rowWidth = (logos: typeof TEAM_LOGOS) => logos.reduce((sum, logo) => sum + drawnWidth(logo), 0);
+const widestRow = Math.max(rowWidth(TEAM_LOGOS.slice(0, FIRST_ROW)), rowWidth(TEAM_LOGOS.slice(FIRST_ROW)));
 ---
 
 <BaseLayout title="About us" description="Aldente AI is a team of restaurant operators and engineers. We build vision AI for restaurant chains, in restaurant kitchens. Based in Los Angeles.">
@@ -35,19 +41,17 @@ import { retina } from '../lib/images';
         muted="from the best in both."
         lead="We ran operations at P.F. Chang’s and KFC, and built technology at Apple, LinkedIn and NVIDIA."
       />
-      <ul class="crew__logos" role="list">
+      <ul class="crew__logos" role="list" style={`--row:${widestRow}`}>
         {
           TEAM_LOGOS.map((logo) => (
-            <li>
-              <Image src={logo.src} alt={logo.name} height={logo.height} densities={retina(logo.src)} class={logo.treatment && `logo--${logo.treatment}`} style={`height:${logo.height}px`} />
+            <li style={`--w:${drawnWidth(logo)}`}>
+              <Image src={logo.src} alt={logo.name} height={logo.height} densities={retina(logo.src)} class={logo.treatment && `logo--${logo.treatment}`} />
             </li>
           ))
         }
       </ul>
     </div>
   </section>
-  {/* Why we started: the refund problem and its numbers (on the home page until 2026-11-16). */}
-  <Problem />
   <section class="so-far tone-dark section" aria-label="Aldente so far">
     <div class="container">
       <p class="so-far__line">
@@ -85,17 +89,41 @@ import { retina } from '../lib/images';
     gap: var(--section-gap);
   }
 
-  /* One row across the grid on a wide screen, from its first column to its last; it wraps below that. */
+  /* Full rows, each from the list's first edge to its last with even gaps: four logos then three, and all
+     seven in one row on a wide screen. A logo's place is as wide as the logo is drawn (--w, in px). On a
+     narrow phone all logos shrink by one measure (--unit), set so that the wider row (--row, in px) and its
+     gaps fit the page: the rows never break by themselves, and each logo keeps its shape. */
   .crew__logos {
+    --gap: 16px;
+    --unit: min(1px, (100vw - 2 * var(--gutter) - 3 * var(--gap)) / var(--row));
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 28px 40px;
+    column-gap: var(--gap);
+    max-width: 560px;
+  }
+
+  .crew__logos li {
+    flex: 0 1 calc(var(--w) * var(--unit));
+    min-width: 0;
+  }
+
+  /* The row ends after the fourth logo. */
+  .crew__logos::before {
+    content: '';
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .crew__logos li:nth-child(n + 5) {
+    order: 2;
+    margin-top: 28px;
   }
 
   .crew__logos img {
-    width: auto;
+    width: 100%;
+    height: auto;
     opacity: 0.8;
   }
 
@@ -107,11 +135,29 @@ import { retina } from '../lib/images';
     filter: grayscale(1);
   }
 
-  @media (max-width: 600px) {
+  /* A phone: a little smaller, so the gaps keep their air. */
+  @media (max-width: 479px) {
     .crew__logos {
-      display: grid;
-      grid-template-columns: repeat(3, auto);
-      gap: 24px 16px;
+      --unit: min(0.88px, (100vw - 2 * var(--gutter) - 3 * var(--gap)) / var(--row));
+    }
+  }
+
+  /* A wide screen: one row across the grid. */
+  @media (min-width: 900px) {
+    .crew__logos {
+      --unit: 1px;
+      flex-wrap: nowrap;
+      column-gap: 24px;
+      max-width: none;
+    }
+
+    .crew__logos::before {
+      content: none;
+    }
+
+    .crew__logos li:nth-child(n + 5) {
+      order: 0;
+      margin-top: 0;
     }
   }
 

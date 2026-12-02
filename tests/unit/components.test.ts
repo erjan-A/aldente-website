@@ -240,7 +240,6 @@ describe('Home hero and CTA band', () => {
       const { default: Section } = await import(/* @vite-ignore */ path);
       return parse(await container.renderToString(Section)).querySelector('h2')?.textContent?.replace(/\s+/g, ' ').trim();
     };
-    expect(await title('../../src/components/home/Problem.astro')).toBe('Delivery apps refund the guest, and the store pays, right or wrong.');
     expect(await title('../../src/components/home/Results.astro')).toBe('Most errors stop at the counter, and the team gets its hours back.');
     expect(await title('../../src/components/home/Integrations.astro')).toBe('Aldente fits the stack you run, so a rollout replaces nothing.');
   });
@@ -488,7 +487,6 @@ describe('Product pills', () => {
         ?.textContent?.trim();
     };
     expect(await label('../../src/components/home/ProductTour.astro')).toBe('Products');
-    expect(await label('../../src/components/home/Problem.astro')).toBe('The problem');
     expect(await label('../../src/components/home/Results.astro')).toBe('Customer results');
     expect(await label('../../src/components/home/Integrations.astro')).toBe('Integrations');
     expect(await label('../../src/components/home/CaseStudy.astro')).toBe('Customer results');

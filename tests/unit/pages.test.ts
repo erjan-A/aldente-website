@@ -88,8 +88,10 @@ describe('About us', () => {
   it('opens with the claim beside a loose pile of photos, then says who we are, with the logos', async () => {
     const doc = await page('/company', 'company');
     const sections = [...doc.querySelectorAll('main > section')].map((s) => s.className.split(' ')[0]);
-    // Who we are, why we started, where we are today, what customers say, then the two ways to reach us.
-    expect(sections).toEqual(['page-hero', 'crew', 'problem', 'so-far', 'voices', 'careers', 'cta']);
+    // Who we are, where we are today, what customers say, then the two ways to reach us. The problem
+    // section is off the page (owner, 2026-12-02).
+    expect(sections).toEqual(['page-hero', 'crew', 'so-far', 'voices', 'careers', 'cta']);
+    expect(doc.querySelector('.problem')).toBeNull();
     const hero = doc.querySelector('.page-hero')!;
     expect(hero.classList.contains('page-hero--beside')).toBe(true);
     // The claim is about how we work, as the photos beside it show (owner, 2026-12-02: copy rewritten).
@@ -117,6 +119,8 @@ describe('About us', () => {
       'Carnegie Mellon University',
       'United Nations',
     ]);
+    // Each logo's place carries the width the logo is drawn at, so a row can share its width out.
+    for (const item of crew.querySelectorAll('.crew__logos li')) expect(item.getAttribute('style')).toMatch(/--w:\s*\d+/);
     expect(text(hero.querySelector('.page-hero__lead'))).not.toMatch(/operators and engineers/);
     expect(doc.querySelector('.voices .team')).toBeNull();
     // The figures in their public form, as on the home page's proof line.

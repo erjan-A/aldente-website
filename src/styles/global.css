@@ -57,7 +57,7 @@
    *   --step-h1        44 -> 72px  every page's H1: the home hero, PageHero
    *   --step-h1-split  49 -> 68px  a page H1 sharing its row with media from 1024px (/demo)
    *   --step-h2        32 -> 52px  section H2 (SectionHeader, CTA band)
-   *   --step-stat      28 -> 40px  every figure: result tiles, the problem's numbers
+   *   --step-stat      28 -> 40px  every figure: result tiles, a product's result
    *   --step-statement 24 -> 40px  one large sentence that carries a page (company figures)
    *   --step-h3        22 -> 28px  sub-section titles, large card titles (plan names, panels), big quotes
    *   --step-h4        20 -> 22px  card titles (feature cards, list items, FAQ questions)
