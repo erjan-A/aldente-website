@@ -1,11 +1,11 @@
 ---
-import '@fontsource-variable/onest';
 import '@fontsource-variable/geist-mono';
-import onestLatin from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
+import textFont from '../assets/fonts/allo-sharp-latin.woff2?url';
 import '../styles/global.css';
 import AnnounceBar from '../components/site/AnnounceBar.astro';
 import BookDemo from '../components/site/BookDemo.astro';
 import CookieConsent from '../components/site/CookieConsent.astro';
+import EntryPopup from '../components/site/EntryPopup.astro';
 import Footer from '../components/site/Footer.astro';
 import Header from '../components/site/Header.astro';
 import WatchDialog from '../components/site/WatchDialog.astro';
@@ -52,7 +52,7 @@ const organization = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href={onestLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     {preloadImage && <link rel="preload" href={preloadImage} as="image" fetchpriority="high" />}
     <meta name="theme-color" content="#0b0b0b" />
     <meta property="og:type" content="website" />
@@ -77,6 +77,8 @@ const organization = {
     {/* The sticky booking button and its calendar. The booking page has the calendar on the page. */}
     {path !== LINKS.demo && <BookDemo />}
     {watch && <WatchDialog />}
+    {/* A popup that greets the visitor for a few days and stops by itself (src/data/popup.ts). */}
+    <EntryPopup />
     <script>
       // Cookieless visit counting (Umami); loads on aldenteai.com only.
       import '../scripts/analytics';

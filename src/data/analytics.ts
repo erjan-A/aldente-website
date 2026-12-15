@@ -53,4 +53,8 @@ export const EVENTS = {
   heroView: 'Hero view',
   /** The longer product clip was opened ("Watch it work"). Props: path. */
   videoPlay: 'Video play',
+  /** The entry popup opened (src/data/popup.ts). Props: id, path. */
+  popupView: 'Popup view',
+  /** A click through from the entry popup: its button or its clip. Props: id, path. */
+  popupClick: 'Popup click',
 } as const;

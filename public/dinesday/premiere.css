@@ -1,0 +1,105 @@
+#intro{position:absolute;inset:0;background:#090807;z-index:10}
+#movie{isolation:isolate;position:relative;overflow:hidden;height:100%;max-width:58dvh;margin:auto;background:#150f0b}
+
+#movie video,#slate{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+#slate{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 14%;background:linear-gradient(#09070577,transparent 30%,#0604051a 52%,#100706ef 76%,#090506),url(sides.webp) center 40%/max(100%,61dvh) auto no-repeat,linear-gradient(90deg,#371709,#042317)}
+.brand{position:absolute;left:50%;transform:translateX(-50%);top:11%;width:26%}
+.word{display:flex;width:91%;justify-content:center}
+.word img{width:45%;object-fit:contain}
+.word img+img{width:54%}
+#slate p{letter-spacing:.25em;text-transform:uppercase;font-size:clamp(13px,1.95dvh,18px);margin:12px 0 5dvh}
+#begin{border-radius:18px;padding:14px 36px;font-size:clamp(22px,3.3dvh,32px)}
+#movie .sound,#skip,#home .sound,#duel .sound{position:relative;color:#fff6db;background:#10090688;border:1px solid #fff4;border-radius:24px;min-height:42px;font-size:15px;font-weight:700;padding:8px 17px}
+#movie .sound,#skip{position:absolute;top:max(14px,env(safe-area-inset-top));left:4%;background:#100906bb;z-index:4}
+#skip{left:auto;right:4%}
+#atmos{position:absolute;inset:0;pointer-events:none}
+#match{perspective:800px}
+#match .art{transform:translateZ(7px) rotateY(var(--tilt,0deg)) rotateX(var(--pitch,0deg));inset:-2.5%}
+#match .cinema{transform:translateZ(35px);text-shadow:0 3px 14px #000}
+#match .cinema h1{font-size:min(9.3vw,6dvh);text-shadow:0 1px 0 #b98453,0 2px 0 #916541,0 3px 0 #784d2d,0 4px 0 #553826,0 9px 14px #100804}
+#match .side span{font-size:min(8.2vw,5.8dvh);bottom:21%;text-shadow:0 2px #472709,0 3px #875a1a,0 6px 10px #000}
+#match .metal span{text-shadow:0 2px #014023,0 4px #00652f,0 6px 10px #000}
+#slide{bottom:16%;transform:translateZ(19px)}
+#seal{box-shadow:0 1px #76573b,0 3px #503520,0 5px #160900,0 9px 22px #000,inset 0 0 0 4px #080908,0 0 0 4px #fffcdf33}
+#hint{bottom:8%}
+#replay{position:absolute;bottom:env(safe-area-inset-bottom,0);left:50%;translate:-50% 0;min-height:40px;color:#ffefcfbc;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#hint{bottom:max(8%,calc(env(safe-area-inset-bottom) + 42px))}
+#slide{bottom:max(16%,calc(env(safe-area-inset-bottom) + 97px))}
+#match .side span{bottom:max(21%,calc(env(safe-area-inset-bottom) + 132px))}
+#match:before{content:'';position:absolute;inset:13% 0 14%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 75% 25%,#68ffa44d,transparent 42%);mix-blend-mode:screen;animation:stormGlow 5.3s ease-in-out infinite}
+@keyframes stormGlow{0%,63%,77%,100%{opacity:0}67%,74%{opacity:.86}69%{opacity:.15}}
+#cards{max-width:880px;perspective:1200px}
+.card{transition:transform .28s ease-out}
+.card:first-child{transform:rotateY(5deg)}
+.card:nth-child(2){transform:rotateY(-5deg)}
+.card:active{transform:scale(.965)}
+#panel:has(#sharing){padding:18px 15px 12px}
+#panel:has(#sharing) .chef{width:64px;height:64px}
+#panel:has(#sharing) p{margin:9px 0}
+#sharing{display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;margin-top:14px;padding:4px 0;border-top:1px solid #fff3;gap:2px}
+#panel #sharing button,#sharing a{width:auto;min-width:32px;display:grid;place-items:center;min-height:44px;color:var(--hi);font-size:clamp(14px,4cqw,17px);padding:0 3px;text-decoration:none;margin:0}
+#shareNote{font-size:14px;line-height:1.3}
+#shareNote textarea{display:block;width:100%;user-select:text;-webkit-user-select:text}
+@media(max-aspect-ratio:1/1){
+ #cards{max-height:65dvh}
+ .card:first-child,.card:nth-child(2){transform:none}
+ .card:after{background:linear-gradient(0deg,#0a0705ed,transparent 66%)}
+ .card{justify-content:flex-end;padding-bottom:4%}
+ .title{font-size:min(10vw,5.7dvh)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #slide{bottom:19%}#hint{bottom:9%}#replay{bottom:0;min-height:30px}
+ #match .side span{bottom:26%}#movie .sound,#skip{padding:5px 8px;min-height:30px}
+ #begin{padding:8px 13px;font-size:17px}#slate p{letter-spacing:.1em;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#match:before{animation:none}.card{transition:none}}
+#score.challenge{flex-direction:column;gap:0;min-width:76px;padding:0 7px;font-size:21px}
+#score.challenge .mini{display:none}
+#score small{color:#ffdc8e;font-size:12px;white-space:nowrap}
+@media(orientation:landscape) and (max-height:525px){#score.challenge{font-size:16px}#score small{font-size:10px}}
+#match .art{background-size:max(100%,61dvh) auto;background-position:var(--ax) 49%;mask-image:linear-gradient(transparent 13%,black 25% 62%,transparent 82%);-webkit-mask-image:linear-gradient(transparent 13%,black 25% 62%,transparent 82%)}
+#match:before{pointer-events:none}
+#movie video{object-fit:contain;background:#090807}
+#slate:before{content:'';position:absolute;inset:0;background:linear-gradient(#090705aa,transparent 23%,transparent 55%,#16080455 68%,#090807 100%);pointer-events:none}
+#slate>*{z-index:1}
+#slate{isolation:isolate}
+#slate p{margin:10px 0 3.5dvh}
+#slate .word{filter:drop-shadow(0 2px 6px black)}
+#slate .brand{filter:drop-shadow(0 2px 6px black)}
+#duel{max-width:min(100%,96dvh)}
+#home{background:linear-gradient(#070503ad,#080605cf),url(sides.webp) var(--x) 30%/200% auto no-repeat}
+@media (min-aspect-ratio:4/5){#match .art{background-position:var(--ax) 30%}}
+/* Four game cards share the existing poster art and touch targets. */
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));max-height:none;height:min(72dvh,60vw);gap:clamp(9px,1.6dvh,16px)}
+#cards .card{transform:none;justify-content:end;align-items:flex-start;padding:0 0 6% 7%;gap:4px;min-height:0}
+#cards .card:active{transform:scale(.965)}
+#cards .card:after{background:linear-gradient(transparent 36%,#08050733 52%,#0a0604ee 94%)}
+#cards .card:before{background-position:var(--focus) var(--row)}
+#cards .card:nth-child(3):before,#cards .card:nth-child(4):before{background-image:url(extra.webp);background-size:201% 201%}
+#cards .card:nth-child(3){--row:.45%}
+#cards .card:nth-child(4){--row:99.6%}
+#cards .title,#cards .tag{margin:0;text-align:left}
+#cards .title{font-size:min(14.5cqw,17cqh);white-space:nowrap}
+#cards .tag{font-size:min(8.1cqw,9cqh,18px)}
+#stage[data-name=bag] #toast{top:56%}
+#stage[data-name=crew] #toast{top:19%}
+@media(max-aspect-ratio:1/1){
+ #home{max-width:min(100%,74dvh)}
+ #cards{height:auto;flex:0 1 73dvh}
+ #cards .card{padding-bottom:10%}
+ #cards .title{font-size:min(18.4cqw,14cqh);white-space:normal;line-height:.95}
+ #cards .title b{display:block}
+ #cards .card:before{scale:1.01}
+ #cards .card:first-child:before{translate:-62% -50%}
+ #cards .card:after{background:linear-gradient(transparent 30%,#0d070644 50%,#070306f7 100%)}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #cards{height:73dvh}
+ #cards .card{padding:0 0 3% 5%}
+ #cards .title{font-size:min(12cqw,25cqh)}
+ #cards .tag{font-size:12px}
+}
+#stage[data-name=crew] #score{font-size:clamp(17px,6cqw,25px);padding:0 9px;gap:4px}
+#stage[data-name=crew] #score.challenge{font-size:18px}
+#stage[data-name=crew] #score .mini{width:24px;height:24px}
+#stage[data-name=crew] #score.long .mini{display:none}

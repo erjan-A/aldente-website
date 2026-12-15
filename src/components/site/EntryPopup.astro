@@ -1,0 +1,191 @@
+---
+import { getImage } from 'astro:assets';
+import art from '../../assets/images/dinesday-intro.jpg';
+import { POPUP } from '../../data/popup';
+import { clip } from '../../lib/media';
+import Button from '../ui/Button.astro';
+import Card from '../ui/Card.astro';
+
+/**
+ * The popup that greets a visitor for a few days (POPUP in src/data/popup.ts): now the game DinesDay.
+ * One per page, in the layout. It is in the page closed; <entry-popup> opens it inside the popup's days,
+ * once per visit (src/scripts/entry-popup.ts).
+ *
+ * One card: the game's intro as a silent clip, a title, one line and one action. From 640 px the clip stands
+ * beside the words; on a phone it stands above them. A click on the clip opens the game too; the keyboard and
+ * screen readers get the button, and the dialog's name says what the clip shows.
+ */
+const [WIDTH, HEIGHT] = [640, 800];
+const still = POPUP ? await getImage({ src: art, width: WIDTH, format: 'webp' }) : null;
+---
+
+{
+  POPUP && still && (
+    <entry-popup data-id={POPUP.id} data-from={POPUP.from} data-until={POPUP.until} data-skip={POPUP.skip.join(' ')} data-delay="800">
+      <dialog class="popup" aria-label={POPUP.label} tabindex="-1">
+        <Card pad="s" class="popup__card">
+          <button type="button" class="popup__close" data-popup-close>
+            Close
+          </button>
+          <a class="popup__art" href={POPUP.href} data-popup-go tabindex="-1" aria-hidden="true">
+            <img src={still.src} width={WIDTH} height={HEIGHT} alt="" loading="lazy" decoding="sync" />
+            <video src={clip('dinesday-intro')} width={WIDTH} height={HEIGHT} muted loop playsinline preload="none" />
+          </a>
+          <div class="popup__words">
+            <h2 class="popup__title">{POPUP.title}</h2>
+            <p class="popup__line">{POPUP.line}</p>
+            <Button href={POPUP.href} variant="dark" arrow data-popup-go>
+              {POPUP.cta}
+            </Button>
+          </div>
+        </Card>
+      </dialog>
+    </entry-popup>
+  )
+}
+
+<script>
+  import '../../scripts/entry-popup';
+</script>
+
+<style>
+  /* The dialog only places the card; the card is the surface. A paper card: it stands out on the dark site,
+     and its one action is the dark button (orange stays with booking). */
+  .popup {
+    --fg: var(--paper-ink);
+    --fg-2: var(--paper-ink-2);
+    --card: var(--paper-card);
+    --card-line: var(--paper-line);
+    width: min(400px, calc(100vw - 24px));
+    height: fit-content;
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    overflow: auto;
+    background: none;
+  }
+
+  /* Focus rests on the dialog when it opens (entry-popup.ts); the ring belongs to its controls. */
+  .popup:focus {
+    outline: none;
+  }
+
+  .popup::backdrop {
+    background: rgb(0 0 0 / 0.72);
+  }
+
+  .popup__close {
+    flex: none;
+    align-self: flex-end;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-pill);
+    background: none;
+    color: inherit;
+    font-size: var(--step-small);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .popup__close:hover {
+    border-color: var(--fg);
+  }
+
+  /* The still and the clip lie in one cell; the clip shows from its first played frame. On a short screen
+     the cell is cut at the top and the foot, never squeezed. */
+  .popup__art {
+    flex: none;
+    display: grid;
+    /* One row as tall as the cell, so the still and the clip are cut alike in every engine (Safari let an
+       open row grow past the cell and cut only the foot). */
+    grid-template-rows: minmax(0, 1fr);
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 52dvh;
+    overflow: hidden;
+    /* Outer radius minus the padding around it. */
+    border-radius: calc(var(--radius-l) - var(--card-pad-s));
+    background: var(--bg);
+  }
+
+  .popup__art > * {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+  }
+
+  .popup__art video {
+    opacity: 0;
+  }
+
+  entry-popup[data-playing] .popup__art video {
+    opacity: 1;
+  }
+
+  .popup__words {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px;
+  }
+
+  .popup__title {
+    font-size: var(--step-h3);
+    font-weight: 700;
+    letter-spacing: var(--tracking-heading);
+    line-height: 1.1;
+  }
+
+  .popup__line {
+    font-size: var(--step-small);
+    font-weight: 500;
+    color: var(--fg-2);
+    text-wrap: balance;
+  }
+
+  .popup__words :global(.btn) {
+    margin-top: 8px;
+  }
+
+  /* Side by side from 640 px: the clip at the start, Close in the far corner, the words at the foot. */
+  @media (min-width: 640px) {
+    .popup {
+      width: min(680px, calc(100vw - 24px));
+    }
+
+    .popup :global(.popup__card) {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      grid-template-rows: auto 1fr;
+      column-gap: 24px;
+    }
+
+    .popup__art {
+      grid-area: 1 / 1 / 3 / 2;
+      max-height: none;
+    }
+
+    .popup__close {
+      grid-area: 1 / 2;
+      justify-self: end;
+    }
+
+    .popup__words {
+      grid-area: 2 / 2;
+      align-self: end;
+      align-items: flex-start;
+      padding: 0 8px 8px 0;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .popup__words :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>

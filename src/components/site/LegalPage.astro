@@ -110,7 +110,7 @@ const bodies = await Promise.all(sections.map(async (section) => ({ ...section, 
 
 <style>
   .legal {
-    /* Reading measure: about 72 characters of 17px Onest per line. */
+    /* Reading measure: about 75 characters of the 17px body copy per line. */
     --legal-measure: 36em;
     padding-bottom: var(--section-y);
   }
@@ -136,7 +136,7 @@ const bodies = await Promise.all(sections.map(async (section) => ({ ...section, 
     font-size: var(--step-h3);
     font-weight: 600;
     line-height: 1.2;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--tracking-heading);
   }
 
   .legal__grid :global(.legal__summary ul) {
@@ -241,7 +241,7 @@ const bodies = await Promise.all(sections.map(async (section) => ({ ...section, 
     font-size: var(--step-h3);
     font-weight: 600;
     line-height: 1.2;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--tracking-heading);
     text-wrap: balance;
   }
 

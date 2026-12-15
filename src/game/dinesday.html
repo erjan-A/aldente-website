@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/dinesday/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#110e10">
+<title>DinesDay by Aldente AI</title>
+<link rel="preload" href="lilita.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="tally.js"></script><script defer src="audio.js"></script><script defer src="rush.js"></script><script defer src="premiere.js"></script><script defer src="service.js"></script><script defer src="game.js"></script>
+<link rel="preload" href="art/spice-sky.webp" as="image"><link rel="preload" href="art/doom-sky.webp" as="image"><link rel="preload" href="art/worm.webp" as="image"><link rel="preload" href="art/chef.webp" as="image">
+<link rel="stylesheet" href="season.css">
+<link rel="stylesheet" href="premiere.css">
+<link rel="stylesheet" href="scene.css"><meta name="description" content="Spice or Doom? Pick a side and play four kitchen games. Free, in your phone browser.">
+<link rel="canonical" href="https://aldenteai.com/dinesday">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="Aldente AI">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aldenteai.com/dinesday">
+<meta property="og:title" content="DinesDay by Aldente AI">
+<meta property="og:description" content="Spice or Doom? Pick a side and play four kitchen games. Free, in your phone browser.">
+<meta property="og:image" content="https://aldenteai.com/dinesday/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<div id="light"></div>
+<section id="intro" hidden aria-label="Premiere intro">
+ <div class="tr" id="movie">
+  <div id="slate"><div class="scene"></div><img class="brand" src="logo-white.svg" alt="Aldente AI">
+   <div class="word" role="img" aria-label="DinesDay"><img src="art/logo-dine.png" alt=""><img src="art/logo-sday.png" alt=""></div>
+   <p>Premiere Arcade</p><button class="primary" id="begin">Tap to start</button></div>
+  <video id="film" hidden playsinline preload="metadata" src="collision.mp4" aria-label="The sandworm and the steel chef collide at dinner rush"></video>
+  <button id="skip">Skip</button><button class="sound"></button>
+ </div>
+</section>
+<main id="duel">
+ <header><img src="logo-white.svg" alt="Aldente AI"><button class="sound" aria-label="Sound"></button></header>
+ <div id="match">
+  <div class="cinema"><small>Premiere Arcade</small><h1>Choose your side</h1></div>
+  <div class="scene"></div><div class="art"></div><canvas id="atmos" aria-hidden="true"></canvas>
+  <button class="side desert" data-world="0"><span>Spice</span></button>
+  <button class="side metal" data-world="1"><span>Doom</span></button>
+  <div id="slide" aria-hidden="true"><div id="seal"><i class="ring"></i>VS</div></div>
+  <div id="hint">Slide the curtain or tap a side</div><button id="replay">Replay intro</button>
+ </div>
+</main>
+<main id="home" hidden>
+<div class="scene"></div>
+<header><button id="change">Switch side</button><button class="sound" aria-label="Sound"></button></header>
+<div class="cinema"><small id="sideName"></small><h1>Pick a game</h1></div>
+<div id="cards">
+<button class="card" data-game="tray"><span class="title">Tray <b>Drift</b></span><span class="tag">Steer the tray</span><span class="best"></span></button>
+<button class="card" data-game="grill"><span class="title">Grill <b>Rush</b></span><span class="tag">Run four grills</span><span class="best"></span></button>
+<button class="card" data-game="bag"><span class="title">Bag <b>Panic</b></span><span class="tag">Pack the orders</span><span class="best"></span></button>
+<button class="card" data-game="crew"><span class="title">Chef <b>Dash</b></span><span class="tag">Grow your crew</span><span class="best"></span></button>
+
+</div>
+</main>
+<main id="stage" hidden>
+<canvas role="img" aria-label="Game area"></canvas>
+<div id="hud"><div id="score" role="status"></div><button class="icon sound" aria-label="Sound"></button><button id="pause" aria-label="Pause" class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="3" width="5" height="18" rx="1.5"/><rect x="14" y="3" width="5" height="18" rx="1.5"/></svg></button></div>
+<div id="toast" role="status"></div>
+<div id="veil" hidden><section id="panel" role="dialog" aria-modal="true" aria-label="Game menu"></section></div>
+</main>
+</body></html>

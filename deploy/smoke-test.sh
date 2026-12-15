@@ -59,6 +59,14 @@ expect_redirect /play/ /play
 expect_redirect /play.html /play
 if curl -s "$BASE/play/ru" | grep -q '<html lang="ru">'; then pass "/play/ru is the Russian game"; else fail "/play/ru is not the Russian game"; fi
 
+echo "The game (DinesDay)"
+for path in /dinesday /dinesday/game.js /dinesday/style.css /dinesday/tally.js /dinesday/og.jpg /dinesday/allo-sharp-latin.woff2 \
+  /dinesday/collision.mp4 /dinesday/snd/clash.mp3 /dinesday/art/logo-dine.png /media/dinesday-intro.mp4; do
+  expect_status "$path" 200
+done
+expect_redirect /dinesday/ /dinesday
+expect_redirect /dinesday.html /dinesday
+
 echo "One address per page"
 expect_redirect /playbooks.html /playbooks
 expect_redirect /playbooks/ /playbooks

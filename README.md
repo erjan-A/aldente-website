@@ -8,7 +8,7 @@ Node 22.12+ (`.nvmrc`).
 
 ```sh
 npm ci
-npm run verify   # optional: type check, tests, build, browser tests (first run: npx playwright install chromium)
+npm run verify   # optional: type check, tests, build, browser tests (first run: npx playwright install chromium webkit; the game and the popup also run in the Safari engine)
 npm run build    # → dist/
 ```
 
@@ -69,6 +69,14 @@ The site ships the game: `/play` in English, `/play/ru` in Russian. A deploy of 
 
   `tools/game/sync.mjs` rewrites the two pages for this site's Content-Security-Policy (scripts in files, fonts served from `/play/fonts`) and copies the art and the sound. Do not copy the game repo's `play/` folder to the server by hand: its pages use inline scripts, which the policy refuses.
 - Game visits and events count in the site's Umami site (`public/play/track.js`), on the production hosts only.
+- A second game, DinesDay, is at `/dinesday`: the Premiere Arcade (four games; source `08_BUILD/premiere-arcade/dist`). It comes from its own folder of static files:
+
+  ```bash
+  npm run dinesday:sync -- <the game's dist/ folder>
+  ```
+
+  `tools/game/sync-dinesday.mjs` empties `public/dinesday/` (but for `og.jpg`, the picture of a shared link, made from `08_BUILD/premiere-arcade/tools/og/og.html`), copies the files there, writes the page to `src/game/dinesday.html` and gives it `<base href="/dinesday/">`, so every address starts at `/dinesday/`. Its visits and events count in the same Umami site (`public/dinesday/tally.js`, events named "Arcade ...").
+- The entry popup (`EntryPopup`, `src/data/popup.ts`) announces a game for a few days and starts and stops by the visitor's clock (now: Wednesday 16 December 08:00 to Monday 21 December 08:00, Almaty time). Its clip `public/media/dinesday-intro.mp4` and still `src/assets/images/dinesday-intro.jpg` are cut from the game's intro film (4:5, silent). Set `POPUP` to `null` when it is over.
 
 ## Check
 

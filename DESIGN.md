@@ -45,7 +45,36 @@ Rules:
 
 ## Type
 
-One family, Onest. Geist Mono only for camera readouts, through `--font-mono`.
+One family, Allo (owner, 2026-12-04; Onest before it). Geist Mono only for camera readouts, through `--font-mono`.
+
+### The family is flexible
+
+Allo ([allo.joshpuckett.me](https://allo.joshpuckett.me), SIL Open Font License) is one variable file with three axes. The owner chose it for this range: one family gives many looks, so the website, decks, pictures and films can each take the setting that fits their purpose and style, and still read as one brand.
+
+| Axis | Range | What it does |
+| --- | --- | --- |
+| Weight, `wght` | 100 to 900 | Thin to Black, and every value between |
+| Roundness, `ROND` | 0 to 100 | 0 is Sharp: square corners and stroke ends. 50 is Friendly, the file's default. 100 is Round. Every value between works. |
+| Optical size, `opsz` | 9 to 32 | Text forms for copy, Display forms (drawn and spaced for headlines) from 32 px. The browser sets it from the type size. |
+
+The family also has stylistic sets (a single-storey a, open figures, forms that tell I, l, 1 and 0 apart), tabular figures, fractions, typed arrows, capital forms and Cyrillic.
+
+Do not read the font from one setting. Sharp at weight 800 and Round at weight 400 look like two typefaces; both are Allo.
+
+- The website's setting is Sharp: roundness 0, weights 400 to 800.
+- Another format (a deck, a social picture, a film, print) takes the released variable file and sets the axes for its own purpose. It can be rounder, lighter or heavier than the website.
+
+### The website's file
+
+The released file is about 950 KB, most of it the roundness axis. The site ships a cut of it, under 100 KB: `src/assets/fonts/allo-sharp-latin.woff2`, made by `tools/font/cut-allo.py`. The manifest beside it (`allo-sharp-latin.json`) lists what the file holds.
+
+- Roundness is fixed at 0 in the file. `font-variation-settings: 'ROND' …` does nothing on the site. Another roundness on the site is a new cut (`--roundness N`) and a new `@font-face`, by the owner's word.
+- Weight 400 to 800 and every optical size. Leave `font-optical-sizing` alone.
+- Latin, arrows, a few math signs and marks. A character outside the cut falls back to a system font, so add it to the cut first. `tests/unit/font.test.ts` fails on such a character.
+- Kerning, ligatures, contextual forms, typed arrows (`->` in copy becomes an arrow), tabular figures, capital forms, the slashed zero. The stylistic sets and fractions stay in the released file only.
+- The share image (`tools/og/og.html`) loads the same file.
+
+### Scale
 
 | Token | Size | Role |
 | --- | --- | --- |
@@ -66,8 +95,16 @@ One family, Onest. Geist Mono only for camera readouts, through `--font-mono`.
 Rules:
 
 - Components never write a size of their own. A phone cap is written as `min(var(--step-…), Nvw)`.
-- Weights: 400 body, 500 secondary copy, 600 labels and controls, 700 headings and numbers. Nothing else.
-- Headings: weight 700, tight tracking, the second line in `--fg-3`. A page title and a section title end with a period. A card's title and a heading inside a legal page are labels and take none.
+- Weights: 400 body, 500 secondary copy, 600 labels and controls, 700 headings and numbers, 800 the page title. Nothing else.
+- The page title (`h1`) takes weight 800 from one rule in `global.css`. No component writes 800, and no page title sets a weight of its own.
+- Headings: weight 700, the second line in `--fg-3`. A page title and a section title end with a period. A card's title and a heading inside a legal page are labels and take none.
+- Tracking comes from three tokens. Allo is spaced for reading, so only large type is pulled together; copy, labels and controls take no tracking.
+
+  | Token | Value | Role |
+  | --- | --- | --- |
+  | `--tracking-display` | -0.02em | Page and section titles, the largest figures. Always with `word-spacing: var(--word-display)` (0.06em), so the words stay apart. |
+  | `--tracking-heading` | -0.012em | Sub-section titles, figures, one large sentence |
+  | `--tracking-title` | -0.006em | Card titles, FAQ questions, quotes |
 - No numbers in headlines. Numbers live in result tiles and the lead under a heading.
 - Every figure is set in `--step-stat`, one size on a page, always under the section heading. A figure never takes a heading step.
 - Sentence case everywhere.
@@ -166,12 +203,16 @@ npm run test:design
 
 `tests/unit/design-system.test.ts` fails when:
 
-- a stylesheet uses a type size, weight, family or radius outside the tokens;
+- a stylesheet uses a type size, weight, family, tracking or radius outside the tokens;
+- weight 800 stands anywhere but the `h1` rule, or display tracking stands without the display word gap;
+- the text family is not Allo in the site's cut, or the family before it comes back;
 - the site's own layout leaves the 4 px grid, or writes a colour by hand;
 - any component repeats the value of the accent or the green;
 - a gradient uses a math function in its shape;
 - a card is drawn by hand instead of with `Card` (the few that stay are listed in the test with the reason);
 - an icon is given its own stroke width.
+
+`tests/unit/font.test.ts` (part of `npm test`) fails when the font file and its manifest differ, when the file is not Sharp with weights 400 to 800, when it passes 110 KB, or when the site writes a character the file does not hold.
 
 It runs in three places:
 

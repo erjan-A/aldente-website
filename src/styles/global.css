@@ -1,7 +1,24 @@
 /*
- * Design tokens. The values come from the Aldente Slides design system (dark ground, logo orange, Onest), which
- * the decks share: change a value there and here together. --line-card is the website's own addition.
+ * Design tokens. The colours come from the Aldente Slides design system (dark ground, logo orange), which the
+ * decks share: change a value there and here together. --line-card is the website's own addition. The type
+ * family is Allo since 2026-12-04 (owner).
  */
+
+/*
+ * Allo (allo.joshpuckett.me, SIL Open Font License: src/assets/fonts/Allo-OFL.txt) is one variable family:
+ * weight 100 to 900, roundness 0 (Sharp) to 100 (Round), optical size 9 to 32. The site ships one cut of it,
+ * made by tools/font/cut-allo.py: Sharp, weight 400 to 800, every optical size, Latin and the signs the site
+ * writes. Roundness is fixed in the file, so another roundness on the site is a new cut, not a CSS setting.
+ * The optical size follows the type size on its own (Display forms for headings, Text forms for copy).
+ */
+@font-face {
+  font-family: 'Allo';
+  src: url('../assets/fonts/allo-sharp-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /*
    * Surfaces on the dark ground. A card's fill alone barely separates from #0b0b0b, so cards on the web
@@ -47,7 +64,7 @@
   --paper-dot: #d4d4d4; /* neutral dots of a dot matrix on a paper card */
 
   /* One family everywhere, machine data included: times and counts use tabular figures, not a mono face. */
-  --font: 'Onest Variable', 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Allo', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Mono, for the camera readouts only (order numbers, times, counts beside a camera frame). */
   --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
@@ -68,7 +85,8 @@
    *   --step-label     13px        labels, tags, chips, metadata
    *   --step-mock      12px        text inside drawings of the product's screens, and nowhere else
    *   --step-mock-s    11px        the smallest text inside those drawings (axis labels, badges)
-   * Weights: 400 body, 500 secondary copy, 600 labels and controls, 700 headings and numbers. Nothing else.
+   * Weights: 400 body, 500 secondary copy, 600 labels and controls, 700 headings and numbers, 800 the page
+   * title (the h1 rule below, and nowhere else). Nothing else.
    */
   --step-h1: clamp(2.75rem, 0.8rem + 4.4vw, 4.5rem);
   --step-h1-split: min(var(--step-h1), 4.75vw);
@@ -84,6 +102,18 @@
   --step-label: 0.8125rem;
   --step-mock: 0.75rem;
   --step-mock-s: 0.6875rem;
+
+  /*
+   * Tracking. Allo is spaced for reading, so only large type is pulled together, in three steps. Copy,
+   * labels and controls take none. Display type also opens its word gaps, so the words stay apart.
+   *   --tracking-display  page and section titles (h1, h2), the largest figures; with --word-display
+   *   --tracking-heading  sub-section titles (h3), figures, one large sentence
+   *   --tracking-title    card titles, FAQ questions, quotes (h4 size)
+   */
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.012em;
+  --tracking-title: -0.006em;
+  --word-display: 0.06em;
 
   /*
    * Spacing. There are no spacing tokens: layout uses the 4px grid directly.
@@ -276,6 +306,11 @@ blockquote,
 ul,
 ol {
   margin: 0;
+}
+
+/* The page title is the one place for the heaviest weight. Every other heading sets 700 or 600 itself. */
+h1 {
+  font-weight: 800;
 }
 
 /* Zero specificity, so a class on the list (e.g. .container) keeps its own padding. */

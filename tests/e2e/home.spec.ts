@@ -211,9 +211,9 @@ test.describe('home page', () => {
   });
 
   test('serves the clips small enough to start at once', async ({ request }) => {
-    // The clips the pages play (the hero film, one per order sheet, Aldo, Aldente MCP/API in two cuts): the
-    // build ships no other (src/lib/media.test.ts).
-    expect([...CLIPS].sort()).toEqual(['aldo-chat', 'dispute', 'film-stage', 'mcp-api', 'mcp-api-tall', 'tab', 'verify']);
+    // The clips the pages play (the hero film, one per order sheet, Aldo, Aldente MCP/API in two cuts, and the
+    // entry popup's game intro while it runs): the build ships no other (src/lib/media.test.ts).
+    expect([...CLIPS].sort()).toEqual(['aldo-chat', 'dinesday-intro', 'dispute', 'film-stage', 'mcp-api', 'mcp-api-tall', 'tab', 'verify']);
     for (const name of CLIPS) {
       const response = await request.head(address(name));
       expect(response.status(), name).toBe(200);

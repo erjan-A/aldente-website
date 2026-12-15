@@ -1,5 +1,6 @@
 # Runs the whole check on every push and pull request: types, unit tests (the design system test among
-# them), the build, and the browser tests on desktop and phone. A change that leaves the design system
+# them), the build, and the browser tests on desktop and phone (Chromium), with the game and the popup in the
+# Safari engine too. A change that leaves the design system
 # (DESIGN.md) fails here even if nobody ran the checks locally.
 name: Verify
 
@@ -27,7 +28,7 @@ jobs:
       - run: npm ci
       - name: Design system
         run: npx vitest run tests/unit/design-system.test.ts
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm run verify
       - uses: actions/upload-artifact@v4
         if: failure()

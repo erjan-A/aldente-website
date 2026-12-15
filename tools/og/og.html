@@ -5,10 +5,11 @@
     <meta charset="utf-8" />
     <title>Aldente AI share image</title>
     <style>
+      /* The site's own cut of Allo (Sharp, weight 400 to 800), the same file the pages load. */
       @font-face {
-        font-family: 'Onest';
-        src: url('../../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2') format('woff2');
-        font-weight: 100 900;
+        font-family: 'Allo';
+        src: url('../../src/assets/fonts/allo-sharp-latin.woff2') format('woff2');
+        font-weight: 400 800;
         font-display: block;
       }
 
@@ -38,7 +39,7 @@
       body {
         position: relative;
         overflow: hidden;
-        font-family: 'Onest', sans-serif;
+        font-family: 'Allo', sans-serif;
         color: var(--ink);
         /* The site's warm glow, kept low on the dark ground: lit from the top right, behind the camera. */
         background:
@@ -66,8 +67,10 @@
         margin-block: auto;
         font-size: 80px;
         line-height: 0.95;
-        letter-spacing: -0.04em;
-        font-weight: 700;
+        /* The site's page title: display tracking, open word gaps, the heaviest weight. */
+        letter-spacing: -0.02em;
+        word-spacing: 0.06em;
+        font-weight: 800;
       }
 
       h1 span {

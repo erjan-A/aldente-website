@@ -169,7 +169,7 @@ const posters = await Promise.all(rows.map((row) => getImage({ src: row.poster, 
     max-width: 16em;
     font-size: var(--step-h3);
     line-height: 1.12;
-    letter-spacing: -0.025em;
+    letter-spacing: var(--tracking-heading);
     font-weight: 700;
     text-wrap: balance;
   }
@@ -198,7 +198,7 @@ const posters = await Promise.all(rows.map((row) => getImage({ src: row.poster, 
     font-size: var(--step-stat);
     font-weight: 700;
     line-height: 1.1;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--tracking-heading);
     color: var(--fg-accent);
     font-variant-numeric: tabular-nums;
   }

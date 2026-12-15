@@ -1,0 +1,37 @@
+{
+  "family": "Allo",
+  "version": "1.203",
+  "source": {
+    "file": "AlloVariable.woff2",
+    "sha256": "b16d79ec1f5481addfe39b0edc6aadbe5d8034af37628fff05346e1abaaff686"
+  },
+  "file": "allo-sharp-latin.woff2",
+  "bytes": 96444,
+  "sha256": "60b6be71c23db213a336025f67c3525447c4307faa2f40a16e61a94cb490ba81",
+  "axes": {
+    "ROND": 0,
+    "wght": [
+      400,
+      800
+    ],
+    "opsz": [
+      9,
+      32
+    ]
+  },
+  "features": [
+    "kern",
+    "mark",
+    "mkmk",
+    "ccmp",
+    "locl",
+    "calt",
+    "liga",
+    "clig",
+    "tnum",
+    "case",
+    "zero"
+  ],
+  "glyphs": 338,
+  "unicodeRange": "U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02BC,U+2002-2003,U+2007-200B,U+2010-2014,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+202F-2030,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2190-2193,U+2196-2199,U+2212,U+221E,U+2248,U+2260,U+2264-2265,U+25A0-25A1,U+25B2,U+25B6,U+25BC,U+25BE,U+25C0,U+25C6,U+25CB,U+25CF,U+2605,U+2713,U+2715,U+2717"
+}

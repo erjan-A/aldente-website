@@ -98,7 +98,8 @@ for (const [route, title, figures] of [
     // The site's address, under the demo button, tagged like the demo link.
     const site = card.getByRole('link', { name: 'aldenteai.com' });
     await expect(site).toHaveAttribute('href', /^https:\/\/aldenteai\.com\/\?utm_source=game&utm_medium=organic&utm_campaign=2026-11-order-up/);
-    expect((await site.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    // A browser may report a 44 px box a hair under (43.9999 on Linux).
+    expect(Math.round((await site.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
     await expect(card.locator('a.btn')).toHaveAttribute('href', /^https:\/\/aldenteai\.com\/demo\?utm_source=game/);
     // Nothing runs past the phone's edge.
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);

@@ -1,0 +1,7 @@
+---
+// DinesDay, the game (Spice or Doom). The page is the game's own document, brought in from the game's built
+// folder by tools/game/sync-dinesday.mjs (npm run dinesday:sync); the site's layout does not wrap it.
+import page from '../game/dinesday.html?raw';
+---
+
+<Fragment set:html={page} />

@@ -1,0 +1,42 @@
+@font-face{font-family:Pop;src:url(lilita.ttf)}@font-face{font-family:Allo;src:url(allo-sharp-latin.woff2);font-weight:400 800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+body{margin:0;background:#100c0c;color:#fff3d9;font:700 16px Allo,system-ui;overflow:hidden;overscroll-behavior:none;--accent:#ffb641;--tint:#55210b;--hi:#ffe485;--x:0%;height:100vh;height:100dvh}
+body.doom{--accent:#55f993;--tint:#064633;--hi:#c8ff9b;--x:100%;background:#04110e}
+#light{position:fixed;inset:-10%;background:linear-gradient(#13090666,#060404be),url(sides.webp) var(--x) 30%/200% auto;filter:blur(50px);opacity:.55;pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px) scale(.975)}
+button:focus-visible{outline:3px solid white;outline-offset:2px}
+main{position:relative;margin:auto;height:100%;width:100%}
+#home{max-width:min(1050px,122dvh);padding:max(12px,env(safe-area-inset-top)) 5vw max(4dvh,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4dvh,26px)}
+header{width:100%;display:flex;align-items:center;justify-content:space-between}
+header img{width:105px}
+.icon,#score{display:flex;align-items:center;justify-content:center;border:2px solid #ffedcbc4;background:#170e09bf;box-shadow:0 2px 6px #130a0680;border-radius:50%;width:44px;height:44px}
+.icon svg{width:23px;height:23px}
+h1,h2,.title,.action,.worlds button,#score,#toast,.primary,.choice strong{font:400 1em/.96 Pop,system-ui}
+h1,.title,h2,#toast{text-transform:uppercase;transform:skew(-8deg);text-shadow:0 .065em 0 #451b10,0 .105em .12em #120908a6;letter-spacing:-.028em;margin:0}
+#stage{width:min(100%,65vh);width:min(100%,65dvh);touch-action:none;overflow:hidden;box-shadow:0 0 60px #0008;container-type:inline-size}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;inset:max(12px,env(safe-area-inset-top)) 3% auto;display:flex;gap:7px;pointer-events:none}
+#hud button{pointer-events:auto}
+#score{width:auto;min-width:80px;padding:0 13px;gap:6px;font-size:26px;border-radius:19px;margin-right:auto}
+#score .mini{width:32px;height:32px;background:url(foods.webp) 0 0/300% 300%}
+#score .bell{background-position:100% 100%}
+#toast{position:absolute;top:49%;left:2%;width:96%;text-align:center;font-size:clamp(22px,8cqw,44px);color:#ffe477;-webkit-text-stroke:.09em #311005;paint-order:stroke fill;pointer-events:none}
+#veil{position:absolute;inset:0;display:grid;align-items:center;background:#0c060760;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);overflow:auto;padding:24px 0}
+#panel{width:90%;max-width:390px;margin:auto;border:2px solid var(--accent);border-radius:30px;padding:24px 18px;text-align:center;background:linear-gradient(150deg,var(--tint),#100b0bf7 68%);box-shadow:0 20px 50px #0009}
+h2{font-size:clamp(32px,10cqw,46px)}
+#panel p{line-height:1.35;margin:14px 0}
+#panel small{display:block;letter-spacing:2px;text-transform:uppercase;font-size:14px;color:var(--accent);margin-bottom:10px}
+#panel button{width:100%;padding:13px 6px;min-height:44px;border-radius:16px;margin-top:9px}
+.primary{font-size:25px}
+.secondary,.choice{background:#fff1;border:1px solid #fff4}
+.choice{display:grid;gap:6px;justify-items:start;text-align:left;padding:15px!important;line-height:1.3}
+.choice strong{color:var(--accent);font-size:24px}
+.chef{border:3px solid var(--accent);border-radius:50%;width:84px;height:84px;margin:-7px auto 14px;background:url(sides.webp) 3% 25%/220%}
+.doom .chef{background-position:91% 24%}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#toast.chefCall{top:23%;display:flex;align-items:center;justify-content:center;gap:6px;font-size:min(7cqw,32px)}
+.chefCall .chef{margin:0;width:58px;height:58px;box-shadow:0 4px 10px #0007}
+@media(orientation:landscape) and (max-height:525px){#hud .icon{width:32px;height:32px}#hud .icon svg{width:17px}#score{min-width:52px;padding:0 5px;height:32px;font-size:18px}#score .mini{width:19px;height:19px}}

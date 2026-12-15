@@ -1,0 +1,150 @@
+/* The layered scene: two worlds cut by one leaning seam. Each world is a sky plate, its figure and
+   one thing in front of it, each on its own plane. Used on the start screen, behind the side picker
+   and, with one world over the whole screen, behind the game picker.
+   Inputs (custom properties on .scene or a parent):
+   --px, --py  camera, -1 to 1 (the side picker sets them from the pointer and a slow drift)
+   --t, --u    how far Spice or Doom has taken the screen, 0 to 1 (the curtain sets them; the seam
+               stands at 50 + (t - u) * 60 percent of the width) */
+:root{--px:0;--py:0;--t:0;--u:0}
+.scene{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none;background:#0a0706;
+ --lean:5cqw;--seam:calc(50cqw + (var(--t) - var(--u))*60cqw)}
+.scene .w{position:absolute;inset:0}
+.scene .spice{--go:calc(var(--t)*25cqw);clip-path:polygon(0 0,calc(var(--seam) + var(--lean)) 0,calc(var(--seam) - var(--lean)) 100%,0 100%)}
+.scene .doom{--go:calc(var(--u)*-25cqw);clip-path:polygon(calc(var(--seam) + var(--lean)) 0,100% 0,100% 100%,calc(var(--seam) - var(--lean)) 100%)}
+.scene i,.scene b,.scene u{position:absolute;display:block}
+.scene b{inset:0;background:center/contain no-repeat}
+.scene .sky{inset:-6%;translate:calc(var(--go)*.25) 0;transform:translate(calc(var(--px)*-1.5cqw),calc(var(--py)*-1.2cqw))}
+.scene .sky b{background-size:cover;background-position:50% 30%}
+.scene .spice .sky b{background-image:url(art/spice-sky.webp)}
+.scene .doom .sky b{background-image:url(art/doom-sky.webp)}
+/* The figures: the worm's mouth and the chef's mask stand in the middle of their halves. */
+.scene .worm{scale:calc(1 + var(--t)*.52);--w:min(88cqw,60cqh);width:var(--w);aspect-ratio:585/605;left:calc(25cqw - var(--w)*.39);top:calc(41cqh - var(--w)*.31);
+ translate:var(--go) 0;transform:translate(calc(var(--px)*2.4cqw),calc(var(--py)*1.6cqw))}
+.scene .worm b{background-image:url(art/worm.webp);transform-origin:55% 95%;animation:sway 6.4s ease-in-out infinite alternate}
+.scene .steel{scale:calc(1 + var(--u)*.52);--w:min(94cqw,64cqh);width:var(--w);aspect-ratio:603/601;left:calc(75cqw - var(--w)*.5);top:calc(41cqh - var(--w)*.44);
+ translate:var(--go) 0;transform:translate(calc(var(--px)*2.4cqw),calc(var(--py)*1.6cqw))}
+.scene .steel b{background-image:url(art/chef.webp);transform-origin:50% 100%;animation:breathe 5.2s ease-in-out infinite alternate}
+/* The eyes of the mask glow and dim with the storm. */
+.scene .steel u{left:36%;top:36%;width:28%;height:9%;border-radius:50%;background:radial-gradient(closest-side,#b8ffd0,#33ff8a99 45%,transparent);mix-blend-mode:screen;animation:eyes 5.3s ease-in-out infinite}
+.scene .burger{--w:min(47cqw,33cqh);width:var(--w);aspect-ratio:611/553;left:calc(14cqw - var(--w)*.5);top:calc(63cqh - var(--w)*.5);
+ translate:calc(var(--go)*1.5) 0;transform:translate(calc(var(--px)*5.4cqw),calc(var(--py)*3.4cqw)) rotate(-11deg)}
+.scene .burger b{background-image:url(art/burger.webp);animation:bob 4.2s ease-in-out infinite alternate;filter:drop-shadow(0 1.4cqw 2.4cqw #2a0c02b0)}
+.scene .hammer{--w:min(55cqw,38cqh);width:var(--w);aspect-ratio:598/586;left:calc(84cqw - var(--w)*.5);top:calc(64cqh - var(--w)*.5);
+ translate:calc(var(--go)*1.5) 0;transform:translate(calc(var(--px)*5.4cqw),calc(var(--py)*3.4cqw)) rotate(7deg)}
+.scene .hammer b{background-image:url(art/hammer.webp);animation:bob 4.8s ease-in-out -1.3s infinite alternate;filter:drop-shadow(0 1.4cqw 2.4cqw #011a10c0)}
+/* Light: a warm sun over Spice, lightning over Doom. */
+.scene .lit{inset:0;mix-blend-mode:screen}
+.scene .spice .lit{background:radial-gradient(ellipse 70cqw 34cqh at 30% 16%,#ffb24a66,transparent 70%);animation:sun 7s ease-in-out infinite alternate}
+.scene .doom .lit{background:radial-gradient(ellipse 80cqw 40cqh at 78% 20%,#7dffb0,transparent 70%);opacity:0;animation:bolt 5.3s ease-in-out infinite}
+/* The seam is a thin leaning bar with a glow. Its box shadow is painted once. (A filter over the
+   whole scene was painted again on every frame of the light that runs along the seam.) */
+.scene .seam{inset:auto;left:var(--seam);top:50%;width:.9cqw;height:calc(100cqh + 12cqw);translate:-50% -50%;rotate:atan2(10cqw,100cqh);
+ border-radius:1cqw;background:#fff;box-shadow:0 0 1.4cqw .3cqw #fff3c4,0 0 4.5cqw 1cqw #ffb24a99}
+.scene .seam b{border-radius:inherit;background:linear-gradient(180deg,#fff 0 40%,#ffe9c2 50%,#fff 60% 100%) 0 0/100% 220px;animation:spark 1.2s linear infinite}
+/* Shade for the words that stand on the scene: darker at the top and from the middle down. */
+.scene:after{content:'';position:absolute;inset:0;background:linear-gradient(#0a0706c7,#0a070633 20%,transparent 34%,transparent 56%,#0a0706a6 76%,#0a0706f2 94%)}
+@keyframes sway{from{transform:rotate(-1.6deg) translateY(.6%)}to{transform:rotate(1.8deg) translateY(-1%)}}
+@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.018) translateY(-.4%)}}
+@keyframes bob{from{transform:translateY(-3%) rotate(-2.5deg)}to{transform:translateY(3%) rotate(2.5deg)}}
+@keyframes sun{from{opacity:.55}to{opacity:1}}
+@keyframes bolt{0%,62%,78%,100%{opacity:0}66%,73%{opacity:.7}69%{opacity:.12}}
+@keyframes eyes{0%,60%,80%,100%{opacity:.55}66%,73%{opacity:1}}
+@keyframes spark{from{background-position:0 0}to{background-position:0 220px}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes nudgeL{0%,100%{translate:0 0}50%{translate:-7px 0}}
+@keyframes nudgeR{0%,100%{translate:0 0}50%{translate:7px 0}}
+@keyframes boom{from{opacity:.7}to{opacity:0}}
+@keyframes shake{0%,100%{translate:0 0}20%{translate:-5px 2px}40%{translate:4px -3px}60%{translate:-3px -2px}80%{translate:3px 2px}}
+@keyframes push{from{transform:scale(1.02)}to{transform:scale(1.1) translateY(-1%)}}
+@keyframes ring{0%{box-shadow:inset 0 2px #fff9,0 3px 0 var(--tint),0 0 0 0 #ffd27acc}70%,100%{box-shadow:inset 0 2px #fff9,0 3px 0 var(--tint),0 0 0 18px #ffd27a00}}
+
+/* Start screen: the scene under the name, with a slow move of the camera towards it. */
+#slate{background:#0a0706}
+#slate .scene{animation:push 13s ease-in-out infinite alternate;z-index:0}
+#slate:before{display:none}
+#slate .scene:after{background:linear-gradient(#0a0706c7,#0a070633 20%,transparent 34%,transparent 50%,#0a0706b8 68%,#0a0706f5 84%)}
+#slate .word{width:88%;margin-top:auto}
+#slate p{color:#ffe9c4;text-shadow:0 1px 8px #000}
+#begin{animation:ring 2.2s ease-out infinite}
+
+/* Side picker: the scene takes the place of the flat picture. The chosen world takes the screen. */
+#match .art{display:none}
+#match .scene{z-index:-1}
+/* The curtain, as in DinesDay: the seam stands where the finger is, the knob rides on it. On release it
+   snaps to a side or back to the middle (.snap). --p is the place of the seam in percent of the width. */
+#match{--p:50}
+#match.snap .scene .w{transition:clip-path .45s cubic-bezier(.2,.9,.25,1)}
+#match.snap .scene .seam{transition:left .45s cubic-bezier(.2,.9,.25,1)}
+#match.snap .scene .w>i{transition:translate .45s cubic-bezier(.2,.9,.25,1),scale .45s cubic-bezier(.2,.9,.25,1)}
+#match.snap #seal{transition:left .45s cubic-bezier(.2,.9,.25,1)}
+#match #slide{left:0;width:100%;height:0;top:52%;bottom:auto;background:none;box-shadow:none;border-radius:0}
+#match #seal{left:calc(var(--p)*1% - .2%);pointer-events:auto;touch-action:none;cursor:grab;transition:none}
+#match #seal:active{scale:.94}
+/* A turning ring and two arrows that show the way until the knob is used. */
+#seal .ring{position:absolute;inset:-9px;border-radius:50%;border:2px dashed #fff;opacity:.85;animation:turn 9s linear infinite}
+#seal:before,#seal:after{content:'';position:absolute;top:50%;width:14px;height:20px;margin-top:-10px;background:#fff}
+#seal:before{right:calc(100% + 16px);clip-path:polygon(100% 0,0 50%,100% 100%);animation:nudgeL 1.2s ease-in-out infinite}
+#seal:after{left:calc(100% + 16px);clip-path:polygon(0 0,100% 50%,0 100%);animation:nudgeR 1.2s ease-in-out infinite}
+#seal.used:before,#seal.used:after{display:none}
+.side span{transition:opacity .25s,transform .16s}
+#match[data-lean=spice] .metal span,#match[data-lean=doom] .desert span{opacity:0}
+#match:before,#match:after{display:none}
+/* The pick: a flash in the colour of the side, and a shake for Doom. */
+#match.boom:after{display:block;content:'';position:absolute;inset:0;z-index:5;pointer-events:none;mix-blend-mode:normal;background:#ffe9c2;animation:boom .7s ease-out both}
+#match.boom[data-picked=doom]:after{background:#d9ffc4;animation-duration:.5s}
+#match.boom[data-picked=doom] .scene .w{animation:shake .4s linear}
+.side,.side.metal{background:none}
+.desert{box-shadow:inset 0 0 calc(var(--t)*90px) #f99a1d66}
+.metal{box-shadow:inset 0 0 calc(var(--u)*90px) #00ff7b55}
+
+/* Game picker: the chosen world stays behind the cards, dimmed. A card shows the best score of its game. */
+#home{background:none;isolation:isolate}
+#home .scene{z-index:-1;--t:1;position:fixed}
+.doom #home .scene{--t:0;--u:1}
+/* Only the chosen world is drawn here. The other one and the seam are off the screen. */
+#home .scene .seam,#home .scene .doom,.doom #home .scene .spice{display:none}
+.doom #home .scene .doom{display:block}
+#home .scene:after{background:linear-gradient(#0a0706d9,#0a07068c 22%,#0a0706b3 60%,#0a0706f2)}
+.card .best{position:absolute;top:5%;right:5%;padding:.32em .7em;border-radius:99px;background:#120b08cc;border:1px solid #fff4;color:var(--hi);font:700 min(6.4cqw,7cqh,14px)/1 Allo,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.card .best:empty{display:none}
+@media(prefers-reduced-motion:reduce){.scene b,.scene u,.scene .lit,#slate .scene,#begin,#seal .ring,#seal:before,#seal:after,#match.boom:after,#match.boom .scene .w{animation:none}#match.boom:after{display:none}.scene .doom .lit{opacity:0}}
+
+/* Screens come in, they do not cut. A screen that is shown plays these once: its parts arrive one
+   after the other. The intro fades away over the side picker, which has the picture of its last frame.
+   After a pick the words leave, the chosen world takes the screen and the game picker stands on it. */
+@keyframes fadeIn{from{opacity:0}}
+@keyframes rise{from{opacity:0;translate:0 18px}}
+@keyframes drop{from{opacity:0;translate:0 -16px}}
+@keyframes pop{from{opacity:0;scale:.3}}
+@keyframes settle{from{scale:1.08}}
+@keyframes dim{from{opacity:.3}}
+@media(prefers-reduced-motion:no-preference){
+ #intro{animation:fadeIn .3s;transition:opacity var(--out,.7s) ease}
+ #intro.leave{opacity:0;pointer-events:none}
+ #film{opacity:0;transition:opacity .3s}
+ #film.on{opacity:1}
+ #duel .scene{animation:settle 1s cubic-bezier(.2,.7,.2,1)}
+ #duel header,#duel .cinema{animation:drop .5s .15s backwards}
+ #duel .side span{animation:rise .5s .3s backwards}
+ #duel #seal{animation:pop .45s .45s cubic-bezier(.3,1.5,.5,1) backwards}
+ #duel #hint,#duel #replay{animation:fadeIn .5s .7s backwards}
+ #duel.leave header,#duel.leave .cinema,#duel.leave .side span,#duel.leave #hint,#duel.leave #replay,#duel.leave #atmos{opacity:0;transition:opacity .3s}
+ #duel.leave #seal{opacity:0;transition:opacity .3s,left .45s cubic-bezier(.2,.9,.25,1)}
+ #home header{animation:drop .45s .05s backwards}
+ #home .cinema{animation:drop .5s .1s backwards}
+ #home .card{animation:rise .5s .16s backwards}
+ #home .card:nth-child(2){animation-delay:.22s}
+ #home .card:nth-child(3){animation-delay:.28s}
+ #home .card:nth-child(4){animation-delay:.34s}
+ #home .scene:after{animation:dim .7s}
+ #stage{animation:fadeIn .25s}
+}
+/* On a phone the scenes cover the whole screen, so the blurred light behind them is never seen. */
+@media(max-aspect-ratio:58/100){#light{display:none}}
+
+/* The result screen ends with one line that leads to Aldente: the logo and what the company does. */
+#by{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;margin-top:8px;padding:6px 8px;border-radius:14px;
+ background:#ffffff14;color:#fff3d9;font:500 clamp(11px,3.4cqw,13px)/1.2 Allo,system-ui;text-decoration:none;white-space:nowrap}
+#by img{height:14px;width:auto;flex:none}
+#by span:after{content:"\2192";margin-left:6px;color:var(--accent)}
+#by:active{background:#ffffff26}

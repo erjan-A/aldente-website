@@ -4,10 +4,13 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { underProductionHeaders } from './csp';
+import { POPUP_SEEN, seenPopup } from './fixtures';
 import { ROUTES } from './routes';
 
-// Keep runs offline and fast: Calendly’s scheduler never loads in tests.
+// Keep runs offline and fast: Calendly’s scheduler never loads in tests. The entry popup has its own checks
+// (popup.spec.ts): here every page is met without it, whatever today's date.
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(seenPopup, POPUP_SEEN);
   await page.route(/calendly\.com/, (route) => route.abort());
 });
 
@@ -46,6 +49,26 @@ for (const route of ROUTES) {
     expect(await refused()).toEqual([]);
   });
 }
+
+test('the text is set in Allo, asked for early, and the page title is the heaviest weight', async ({ page }) => {
+  for (const route of ['/', '/pricing', '/demo']) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const read = await page.evaluate(() => {
+      const style = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+      return {
+        body: style('body').fontFamily,
+        titleWeight: style('h1').fontWeight,
+        loaded: [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replace(/['"]/g, '')),
+        preload: document.querySelector<HTMLLinkElement>('link[rel="preload"][as="font"]')?.getAttribute('href') ?? '',
+      };
+    });
+    expect(read.body, route).toMatch(/^"?Allo"?,/);
+    expect(read.titleWeight, route).toBe('800');
+    expect(read.loaded, route).toContain('Allo');
+    expect(read.preload, route).toMatch(/\/_astro\/allo-sharp-latin\.[\w-]+\.woff2$/);
+  }
+});
 
 test('no page scrolls sideways', async ({ page }) => {
   for (const route of ROUTES) {
@@ -88,6 +111,12 @@ test('stays within the performance budget', async ({ isMobile }) => {
   expect(size(scripts.filter(glow)), 'hero glow, gzipped').toBeLessThan(12_000);
   expect(size(scripts.filter(wall)), 'slat wall, gzipped').toBeLessThan(4_000);
   expect(gz('.css'), 'all CSS, gzipped').toBeLessThan(40_000);
+
+  // The text font is one file: the site's cut of Allo (woff2 is compressed already, so its own size counts).
+  const text = files.filter((f) => /^allo-[\w-]+\.[\w-]+\.woff2$/.test(f));
+  expect(text, 'the text font is one file').toHaveLength(1);
+  expect(statSync(join(dir, text[0]!)).size, 'the text font').toBeLessThan(110_000);
+  expect(files.filter((f) => /onest/i.test(f)), 'the former text font is gone').toEqual([]);
 
   const heavyImages = files.filter((f) => /\.(webp|avif|jpe?g|png)$/.test(f)).filter((f) => statSync(join(dir, f)).size > 250_000);
   expect(heavyImages).toEqual([]);

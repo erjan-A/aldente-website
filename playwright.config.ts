@@ -15,6 +15,8 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // The Safari engine, for what a visitor opens on an iPhone this week: the game and the popup that leads to it.
+    { name: 'safari', testMatch: /(dinesday|popup)\.spec\.ts$/, use: { ...devices['iPhone 14'] } },
   ],
   webServer: {
     // --ignore-lock keeps Astro in the foreground when it detects an agent or CI.

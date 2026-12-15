@@ -6,7 +6,7 @@ import { join } from 'node:path';
  * The clips the pages play, by name: the files of public/media, and no other (media.test.ts). A clip a
  * page stops playing leaves this list and the folder.
  */
-export const CLIPS = ['film-stage', 'tab', 'verify', 'dispute', 'aldo-chat', 'mcp-api', 'mcp-api-tall'] as const;
+export const CLIPS = ['film-stage', 'tab', 'verify', 'dispute', 'aldo-chat', 'mcp-api', 'mcp-api-tall', 'dinesday-intro'] as const;
 export type ClipName = (typeof CLIPS)[number];
 
 const versions = new Map<ClipName, string>();

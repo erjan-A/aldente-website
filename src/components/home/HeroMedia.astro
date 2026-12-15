@@ -192,7 +192,8 @@ const alt =
     display: block;
   }
 
-  /* A 320px phone: the row takes the player's full width. */
+  /* A 320px phone: the row takes the player's full width, and the names stand a little closer, so the row
+     keeps room to spare where a browser sets the letters wider (Chrome on Linux rounds each letter's step). */
   @container (max-width: 319px) {
     .hm__bar {
       padding-inline: 0;
@@ -200,6 +201,10 @@ const alt =
 
     .hm__sets {
       gap: 4px;
+    }
+
+    .hm__chip {
+      padding: 0 4px;
     }
   }
 

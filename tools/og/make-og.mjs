@@ -21,8 +21,8 @@ try {
   const problems = await page.evaluate(async () => {
     const issues = [];
     await Promise.all([...document.images].map((img) => img.decode().catch(() => issues.push(`image failed: ${img.src}`))));
-    if (![...document.fonts].some((f) => f.family.replace(/['"]/g, '') === 'Onest' && f.status === 'loaded'))
-      issues.push('Onest did not load');
+    if (![...document.fonts].some((f) => f.family.replace(/['"]/g, '') === 'Allo' && f.status === 'loaded'))
+      issues.push('Allo did not load');
     // Every text block must sit inside the 64px safe area (the camera console may bleed off the edge).
     for (const el of document.querySelectorAll('.copy > *, .slack')) {
       const r = el.getBoundingClientRect();

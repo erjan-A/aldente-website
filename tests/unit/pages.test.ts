@@ -22,7 +22,7 @@ describe('Cookie policy', () => {
   it('uses the legal page layout and keeps every category and note', async () => {
     const doc = await page('/cookies', 'cookies');
     expect(text(doc.querySelector('h1'))).toBe('Cookie policy. Kept short.');
-    expect(text(doc.querySelector('.page-hero__lead'))).toMatch(/Updated 1\sDecember 2026\.$/);
+    expect(text(doc.querySelector('.page-hero__lead'))).toMatch(/Updated 11\sDecember 2026\.$/);
     const sections = [...doc.querySelectorAll('.legal__section h2')];
     expect(sections.map(text)).toEqual(['Necessary', 'Marketing', 'Visit counting', 'Other sites', 'Change your mind', 'Questions']);
     expect([...doc.querySelectorAll('.legal__toc a')].map((a) => a.getAttribute('href'))).toEqual(sections.map((h) => `#${h.id}`));
@@ -32,9 +32,10 @@ describe('Cookie policy', () => {
       expect([...section.querySelectorAll('dt')].map(text)).toEqual(['What', 'Why', 'How long']);
     }
     expect(text(doc.getElementById('necessary')!.closest('section'))).toContain('“aldente-consent” in your browser’s local storage.');
-    // The game keeps a little too, and says so. The pop-up that announced it is gone (2026-11-30), with its line.
+    // The games and the pop-up keep a little too, and say so.
     expect(text(doc.getElementById('necessary')!.closest('section'))).toContain('Our game at /play keeps your progress, your sound setting and your language choice in local storage');
-    expect(text(doc.getElementById('necessary')!.closest('section'))).not.toMatch(/pop-up/i);
+    expect(text(doc.getElementById('necessary')!.closest('section'))).toContain('Our game at /dinesday keeps your side, your progress and your sound setting the same way.');
+    expect(text(doc.getElementById('necessary')!.closest('section'))).toContain('remembers that you have seen a pop-up');
     // Apollo's tracker: what its script stores, the one cookie its servers set, and where to ask for removal.
     const other = text(doc.getElementById('other-sites')!.closest('section'));
     expect(other).toContain('Apollo.io, our sales data provider, recognises the companies that visit this site, for sales.');
