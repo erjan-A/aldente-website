@@ -1,0 +1,7 @@
+---
+// DinesDay, the game (Spice or Doom), in Russian. The page is the game's own document with its Russian text,
+// written by tools/game/sync-dinesday.mjs (npm run dinesday:sync); the site's layout does not wrap it.
+import page from '../../game/dinesday.ru.html?raw';
+---
+
+<Fragment set:html={page} />

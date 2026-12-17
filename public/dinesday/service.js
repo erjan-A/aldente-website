@@ -1,12 +1,12 @@
 'use strict'
 newGames.bag={
- name:'Bag Panic',
- guide:'Swipe left or right, or tap the bag that lists the dish. Fill a ticket to score. The clock gets shorter and each side adds its own trick. Three wrong or late items end the shift.',
+ name:t('Bag Panic'),
+ guide:t('Swipe left or right, or tap the bag that lists the dish. Fill a ticket to score. The clock gets shorter and each side adds its own trick. Three wrong or late items end the shift.'),
  init:bagStart,draw:drawBag,tick:bagTick
 }
 newGames.crew={
- name:'Chef Dash',
- guide:'Slide to aim. Your cooks serve automatically. Pick a crew gate, then clear a counter before you reach it. An unfinished counter costs cooks. Later, lanes close late, orders grow and each side adds its own trick. Keep at least one cook.',
+ name:t('Chef Dash'),
+ guide:t('Slide to aim. Your cooks serve automatically. Pick a crew gate, then clear a counter before you reach it. An unfinished counter costs cooks. Later, lanes close late, orders grow and each side adds its own trick. Keep at least one cook.'),
  init:crewStart,draw:drawCrew,tick:crewTick
 }
 
@@ -50,7 +50,7 @@ function bagPick(index){
  g.send={id,index,good,time:0};g.wait=.19;g.timer=1;g.serial++
  if(!good){
   // Put the missed dish back for the unfilled ticket.
-  g.items.push(id);mistake(index===-1?'Too slow!':'Wrong bag!')
+  g.items.push(id);mistake(index===-1?t('Too slow!'):t('Wrong bag!'))
   return
  }
  b.done.push(id);g.packed++;sound.fx('pack')
@@ -86,7 +86,7 @@ function bagTick(dt){
      g.haze=hard?3:2.5;sound.fx('gust')
      // Only a ticket the player has had time to read is covered.
      for(const b of g.bags)b.veil=hard&&g.t-(b.since||0)>1.5
-     if(hard&&!g.told.veil){g.told.veil=true;say('Sand hides the tickets!',true,1.3)}
+     if(hard&&!g.told.veil){g.told.veil=true;say(t('Sand hides the tickets!'),true,1.3)}
     }
    }
   }
@@ -109,7 +109,7 @@ function drawBag(){
  }
  const peekY=top+12
  round(132,peekY-25,136,52,19,'#21130de8',accent)
- text('NEXT',168,peekY,17,'#ffeac3')
+ text(t('NEXT'),168,peekY,17,'#ffeac3',0,60)
  if(g.haze>0){
   text('?',229,peekY+1,35,accent)
   if(!reduce)for(let i=0;i<36;i++){
@@ -141,7 +141,7 @@ function drawBag(){
    const k=clamp(g.send.time/.38)
    const stamp=reduce?1:Math.min(1,k*4)
    c.save();c.translate(x,yy-h*.22);c.rotate(-.08);c.scale(stamp,stamp)
-   round(-58,-17,116,34,9,'#175332','#afffa0');text('+1 BAG',0,1,22,'#dbffa9')
+   round(-58,-17,116,34,9,'#175332','#afffa0');text(t('+1 BAG'),0,1,22,'#dbffa9',0,104)
    c.restore()
   }
   const ty=yy+h*.09-lift
@@ -165,9 +165,9 @@ function drawBag(){
   const x=index<0?200:97+index*206
   c.save();c.globalAlpha=1-k*k;food(id,200+(x-200)*k,y+(bagY-y)*k-77*Math.sin(k*Math.PI),90-35*k,k*(index-.5));c.restore()
  }
- const line=mode==='ready'?'Swipe or tap the matching bag':g.swapTime?'Bags switching!':g.haze?(g.bags.some(b=>b.veil)?'Sandstorm! Pack from memory':'Sandstorm!'):g.complete?'Order packed!':'Match the ticket'
+ const line=mode==='ready'?t('Swipe or tap the matching bag'):g.swapTime?t('Bags switching!'):g.haze?(g.bags.some(b=>b.veil)?t('Sandstorm! Pack from memory'):t('Sandstorm!')):g.complete?t('Order packed!'):t('Match the ticket')
  badge(line,200,H-bottom-17,line.length>22?328:218,20,true)
- if(g.swapTime)badge('Switch!',200,top+57,140,20)
+ if(g.swapTime)badge(t('Switch!'),200,top+57,140,20)
 }
 
 // Chef Dash. A line of burger deliveries travels from the crew to the
@@ -255,7 +255,7 @@ function crewTick(dt){
  if(ev?.type==='late'&&!ev.done){
   if(ev.lane===null&&g.progress>=ev.warn){
    ev.lane=side;g.stations[side].closing=true
-   sound.fx('alarm');crewTell('late','Lanes close late!')
+   sound.fx('alarm');crewTell('late',t('Lanes close late!'))
   }
   if(ev.lane!==null&&g.progress>=ev.at){
    ev.done=true
@@ -267,9 +267,9 @@ function crewTick(dt){
    sound.fx('shut')
   }
  }
- if(ev?.type==='haze'&&!ev.said){ev.said=true;sound.fx('gust');crewTell('haze','Sandstorm!')}
+ if(ev?.type==='haze'&&!ev.said){ev.said=true;sound.fx('gust');crewTell('haze',t('Sandstorm!'))}
  if(ev?.type==='swap'){
-  if(!ev.begun&&g.progress>=ev.at){ev.begun=true;g.swapT=.34;g.shots=[];sound.fx('shift');crewTell('swap',g.gate?'Gates switch!':'Counters switch!')}
+  if(!ev.begun&&g.progress>=ev.at){ev.begun=true;g.swapT=.34;g.shots=[];sound.fx('shift');crewTell('swap',g.gate?t('Gates switch!'):t('Counters switch!'))}
   if(ev.again&&ev.begun&&!ev.twice&&!g.swapT&&g.progress>=ev.at+.2){ev.twice=true;g.swapT=.3;g.shots=[];sound.fx('shift')}
   if(g.swapT>0){
    g.swapT=Math.max(0,g.swapT-dt)
@@ -309,7 +309,7 @@ function crewTick(dt){
   const before=g.cooks
   g.cooks=clamp(obj.loss?before-obj.loss:obj.factor?2*before:before+obj.need,1,30)
   g.peak=Math.max(g.peak,g.cooks)
-  say(g.cooks===before?'Full crew!':(g.cooks>before?'+':'')+(g.cooks-before)+' cooks',!!obj.loss,.72)
+  say(g.cooks===before?t('Full crew!'):(g.cooks>before?'+':'')+count(g.cooks-before,'cook'),!!obj.loss,.72)
   sound.fx(obj.loss?'burn':'level')
   burst(200+g.x*106,H*.74,18,!!obj.loss)
  }else if(obj.need){
@@ -373,7 +373,7 @@ function drawCounter(obj,i,z){
   round(-w*.48,-h,w*.96,h,9,'#41130a','#ff5135',3)
   c.drawImage(g.sky.layer,-w*.48,-h*1.48,w*.96,w*.96)
   round(-w*.49,-h*.49,w*.98,h*.49,7,'#a01b14','#ffad5e',2)
-  text('CLOSED',0,-h*.23,w*.19,'#fffed3',2)
+  text(t('CLOSED'),0,-h*.23,w*.19,'#fffed3',2,w*.88)
   c.restore();return
  }
  const gate=g.gate,good=gate&&!obj.loss&&!hidden
@@ -394,16 +394,16 @@ function drawCounter(obj,i,z){
   const on=reduce||Math.sin(g.t*26)>0
   round(-w*.5,-h-3,w,h+6,9,on?'#ff2d1566':'#ff2d1522','#ff5135',3)
   round(-w*.4,-h*1.78,w*.8,h*.3,6,'#a01b14','#ffad5e',2)
-  text('CLOSING',0,-h*1.62,w*.15,'#fffed3',2)
+  text(t('CLOSING'),0,-h*1.62,w*.15,'#fffed3',2,w*.72)
  }
  if(active){
   round(-w*.49,-h-2,w*.98,h+5,8,'#ffffff06','#fffbe4',3)
   polygon([[-10,10],[0,0],[10,10]],'#fff7be')
  }
- if(gate)text('CREW',0,-h*.77,w*.148,'#fffde0',3)
+ if(gate)text(t('CREW'),0,-h*.77,w*.148,'#fffde0',3,w*.86)
  else if(!obj.cleared)food(0,0,-h*1.01,w*.41)
  if(obj.cleared){
-  text('OPEN',0,-h*.65,w*.22,'#e5ffd5',3)
+  text(t('OPEN'),0,-h*.65,w*.22,'#e5ffd5',3,w*.86)
   text('+'+obj.total,0,-h*.3,w*.18,'#ffffbc',3)
  }else{
   const msg=hidden?'?':gate?(obj.loss?'−'+obj.loss:obj.factor?'×2':'+'+obj.need):String(obj.need)
@@ -424,7 +424,7 @@ function drawCrew(){
  round(150,y-19,100,38,19,'#1a0f09ef','#fff1cf')
  piece(2+world,176,y,20,33);text('× '+g.cooks,216,y+1,21)
  const here=g.stations[side],danger=here.blocked||here.closing
- const hint=ready?'Slide to pick a crew gate':danger?(side?'Move left!':'Move right!'):g.swapT?(g.gate?'Gates switch!':'Counters switch!'):crewHidden(here)?'Sandstorm! Signs hidden':g.gate?'Recruit more cooks':here.cleared?'Stay on the open side':'Slide to serve. Reach zero!'
+ const hint=ready?t('Slide to pick a crew gate'):danger?(side?t('Move left!'):t('Move right!')):g.swapT?(g.gate?t('Gates switch!'):t('Counters switch!')):crewHidden(here)?t('Sandstorm! Signs hidden'):g.gate?t('Recruit more cooks'):here.cleared?t('Stay on the open side'):t('Slide to serve. Reach zero!')
  badge(hint,200,H-bottom-17,ready?288:266,20,true)
  // Direction and selected counter use the same input as the simulation.
  polygon([[center-39,H*.795],[center+39,H*.795],[line.x+13,line.y],[line.x-13,line.y]],danger?'#ff310c77':'#fff39c40')
@@ -447,6 +447,6 @@ function drawCrew(){
   shadow(x,yy+1,w*.63,w*.23)
   piece(2+world,x,yy-w*.72-Math.abs(Math.sin(phase))*4,w,w*1.5,.063*Math.cos(phase)+(g.targetX-g.x)*.12)
  }
- if(ready)badge('More cooks serve faster',200,H*.57,250,19)
+ if(ready)badge(t('More cooks serve faster'),200,H*.57,250,19)
 }
 

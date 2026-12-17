@@ -69,13 +69,13 @@ The site ships the game: `/play` in English, `/play/ru` in Russian. A deploy of 
 
   `tools/game/sync.mjs` rewrites the two pages for this site's Content-Security-Policy (scripts in files, fonts served from `/play/fonts`) and copies the art and the sound. Do not copy the game repo's `play/` folder to the server by hand: its pages use inline scripts, which the policy refuses.
 - Game visits and events count in the site's Umami site (`public/play/track.js`), on the production hosts only.
-- A second game, DinesDay, is at `/dinesday`: the Premiere Arcade (four games; source `08_BUILD/premiere-arcade/dist`). It comes from its own folder of static files:
+- A second game, DinesDay, is at `/dinesday` in English and `/dinesday/ru` in Russian: the Premiere Arcade (four games; source `08_BUILD/premiere-arcade/dist`). It comes from its own folder of static files:
 
   ```bash
   npm run dinesday:sync -- <the game's dist/ folder>
   ```
 
-  `tools/game/sync-dinesday.mjs` empties `public/dinesday/` (but for `og.jpg`, the picture of a shared link, made from `08_BUILD/premiere-arcade/tools/og/og.html`), copies the files there, writes the page to `src/game/dinesday.html` and gives it `<base href="/dinesday/">`, so every address starts at `/dinesday/`. Its visits and events count in the same Umami site (`public/dinesday/tally.js`, events named "Arcade ...").
+  `tools/game/sync-dinesday.mjs` empties `public/dinesday/` (but for `og.jpg`, the picture of a shared link, made from `08_BUILD/premiere-arcade/tools/og/og.html`), copies the files there, writes the two pages to `src/game/dinesday.html` and `src/game/dinesday.ru.html` and gives each `<base href="/dinesday/">`, so every address starts at `/dinesday/`. The Russian text is the game's `ru.js`; the tool writes it into the Russian page. A browser that asks for Russian before English is sent from `/dinesday` to `/dinesday/ru` (`public/dinesday/lang.js`, the same rules as Order Up: `?lang=en` and `?lang=ru` choose and are remembered). The Russian letters are two cuts of Allo (`allo-sharp-cyrillic.woff2`, `allo-round-cyrillic.woff2`), asked for only on the Russian page. Its visits and events count in the same Umami site (`public/dinesday/tally.js`, events named "Arcade ...").
 - The entry popup (`EntryPopup`, `src/data/popup.ts`) announces a game for a few days and starts and stops by the visitor's clock (now: Wednesday 16 December 08:00 to Monday 21 December 08:00, Almaty time). Its clip `public/media/dinesday-intro.mp4` and still `src/assets/images/dinesday-intro.jpg` are cut from the game's intro film (4:5, silent). Set `POPUP` to `null` when it is over.
 
 ## Check

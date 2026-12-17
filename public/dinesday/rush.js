@@ -3,7 +3,7 @@ const GAMES=['tray','grill','bag','crew']
 // Separate world selection. A tap or a drag chooses the side. Pointer and
 // keyboard users have the same destinations, including the direct links.
 function initDuel(){
- const duel=$('#duel'),match=$('#match'),names=['Spice','Doom']
+ const duel=$('#duel'),match=$('#match'),names=[t('Spice'),t('Doom')]
  const seal=$('#seal')
  let pos=50,drag=null,locked=false
  // The curtain, as in DinesDay. The seam stands at `pos` percent of the width: Spice is left of it,
@@ -121,17 +121,17 @@ function laneCursor(){
  for(let i=-1;i<=1;i++){
   const current=i===g.lane
   round(200+108*i-51,cy-19,102,38,12,current?col:'#150f09b8',current?'#fff6da':'#ffffff88')
-  text(['LEFT','CENTER','RIGHT'][i+1],200+108*i,cy+1,18,current?'#1a1107':'#fff5da')
+  text([t('LEFT'),t('CENTER'),t('RIGHT')][i+1],200+108*i,cy+1,18,current?'#1a1107':'#fff5da',0,92)
  }
- if(mode==='ready')badge('Slide or tap a lane',200,H<792?H*.574:cy-47,198,20,true)
- else if(g.swap&&g.row<.55)badge('Lane switch!',200,H<792?H*.235:cy-47,155)
+ if(mode==='ready')badge(t('Slide or tap a lane'),200,H<792?H*.574:cy-47,198,20,true)
+ else if(g.swap&&g.row<.55)badge(t('Lane switch!'),200,H<792?H*.235:cy-47,155)
 }
 function gamePoint(e){
  const b=canvas.getBoundingClientRect()
  return {x:(e.clientX-b.left)*400/b.width,y:(e.clientY-b.top)*H/b.height}
 }
 const newGames={
- grill:{name:'Grill Rush', guide:'Tap a green patty to flip. Tap again when it says Serve. Three mistakes end the shift.',init:initGrill,draw:drawGrill,tick:grillTick}
+ grill:{name:t('Grill Rush'), guide:t('Tap a green patty to flip. Tap again when it says Serve. Three mistakes end the shift.'),init:initGrill,draw:drawGrill,tick:grillTick}
 }
 function lives(){
  const y=topY-30
@@ -146,8 +146,8 @@ function success(x,y,clean){
  g.score++;score();g.streak++;g.best=Math.max(g.streak,g.best)
  burst(x,y,16);sound.fx(clean?'perfect':'catch')
  if(clean)g.perfect++
- if(g.streak%3===0)chefCall(world?'Doom ×'+g.streak:'Spice ×'+g.streak)
- else if(clean)say('Perfect!',false,.48)
+ if(g.streak%3===0)chefCall(world?t('Doom ×')+g.streak:t('Spice ×')+g.streak)
+ else if(clean)say(t('Perfect!'),false,.48)
 }
 function initGrill(){
  g.lives=3
@@ -166,7 +166,7 @@ function serve(i){
 function grillTap(i){
  const p=g.pans[i]
  if(p.wait>0||p.flip>0)return
- if(p.heat<1){reloadPatty(p);mistake('Too soon!');return}
+ if(p.heat<1){reloadPatty(p);mistake(t('Too soon!'));return}
  if(p.side===1){serve(i);return}
  p.side=1;p.heat=0;p.flip=.25;sound.fx('flip')
 }
@@ -190,7 +190,7 @@ function grillTick(dt){
   }
   if(p.heat>=2){
    const {x,y}=panXY(i);burst(x,y,11,true);reloadPatty(p)
-   mistake('Burnt!')
+   mistake(t('Burnt!'))
    if(mode!=='play')return
   }
  }
@@ -205,9 +205,9 @@ function drawGrill(){
  const ready=mode==='ready'
  const h=H*.391
  if(ready||!g.score){
-  badge('Tap green to flip, then serve',200,h,306,21,true)
+  badge(t('Tap green to flip, then serve'),200,h,306,21,true)
  }else if(g.toast<=0){
-  const l=g.score>=3?(world?'Time surge':'Shifting heat'):'Grill rush'
+  const l=g.score>=3?(world?t('Time surge'):t('Shifting heat')):t('Grill rush')
   badge(l,200,h,188,20)
  }
  for(let i=0;i<4;i++){
@@ -222,15 +222,17 @@ function drawGrill(){
    const bounce=Math.sin(p.flip*Math.PI/.25)
    shadow(0,15,radius*.91,25)
    food(p.side?6:7,0,-6-bounce*44,radius*1.98,bounce*.29)
-   const desc=ok?(p.side?'SERVE':'FLIP'):p.side?'SIDE 2':'SIDE 1'
-   round(-43,radius-28,86,29,10,ok?col:'#231607ee',col,1.7)
-   text(desc,0,radius-12,17,ok?'#1e1007':col)
-  }else text(ready?'Next':'···',0,0,19,'#e5ccad')
+   const desc=ok?(p.side?t('SERVE'):t('FLIP')):p.side?t('SIDE 2'):t('SIDE 1')
+   // The label's pill grows with a longer word, inside the pan.
+   c.font='17px Pop, sans-serif';const pill=Math.min(radius*1.6,Math.max(86,c.measureText(desc).width+18))
+   round(-pill/2,radius-28,pill,29,10,ok?col:'#231607ee',col,1.7)
+   text(desc,0,radius-12,17,ok?'#1e1007':col,0,pill-12)
+  }else text(ready?t('Next'):'···',0,0,19,'#e5ccad')
   c.restore()
  }
  for(const p of g.flight){
   const z=p.t/.56
   food(0,p.x+(p.tx-p.x)*z,p.y-(p.y-H*.31)*z-65*Math.sin(z*Math.PI),112*(1-.63*z),.12*z)
  }
- text(ready?'3 mistakes end the shift':g.streak+' in a row',200,H-bottom-5,18)
+ text(ready?t('3 mistakes end the shift'):g.streak+t(' in a row'),200,H-bottom-5,18)
 }

@@ -18,19 +18,19 @@ function loadArt(){
 function soundUI(){
  sound.mute(muted);$('#film').muted=muted
  all('.sound').forEach(b=>{
-  b.setAttribute('aria-label',muted?'Enable sound':'Mute sound')
-  if(!b.closest('#stage')){b.textContent=muted?'Sound off':'Sound on';return}
+  b.setAttribute('aria-label',muted?t('Enable sound'):t('Mute sound'))
+  if(!b.closest('#stage')){b.textContent=muted?t('Sound off'):t('Sound on');return}
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path stroke="none" fill="currentColor" d="M2 9H6L12 4V20L6 15H2Z"/><path d="'+(muted?'M16 9L22 15M16 15L22 9':'M16 8Q20 12 16 16M19 5Q26 12 19 19')+'"/></svg>'
  })
 }
 all('.sound').forEach(b=>b.onclick=()=>{muted=!muted;save('silent',muted);soundUI();sound.open();sound.fx()})
 function theme(i){
- world=i;$('#sideName').textContent=(world?'Doom':'Spice')+'  /  Premiere Arcade';document.body.classList.toggle('doom',!!i)
+ world=i;$('#sideName').textContent=(world?t('Doom'):t('Spice'))+'  /  Premiere Arcade';document.body.classList.toggle('doom',!!i)
  all('[data-world]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.world===world))
  bests()
 }
 // The best score of each game on this side, on its card.
-function bests(){all('.card').forEach(b=>{const v=+read('endless.'+b.dataset.game+world)||0;b.querySelector('.best').textContent=v?'Best '+v:''})}
+function bests(){all('.card').forEach(b=>{const v=+read('endless.'+b.dataset.game+world)||0;b.querySelector('.best').textContent=v?t('Best ')+v:''})}
 function path(name){
  const u=new URL(location.href);if(!name)u.searchParams.delete('beat');u.searchParams.set('world',world?'doom':'spice')
  if(name)u.searchParams.set('game',name);else u.searchParams.delete('game')
@@ -59,17 +59,17 @@ function modal(html){
  panel.querySelector('button')?.focus({preventScroll:true})
 }
 const btn=(action,label,cls='primary')=>'<button class="'+cls+'" data-act="'+action+'">'+label+'</button>'
-const gamesBtn=()=>btn('home','Choose game','secondary')
+const gamesBtn=()=>btn('home',t('Choose game'),'secondary')
 function menu(){
  seq++;mode='home';bests();sound.scene(world);drag=null;home.hidden=false;stage.hidden=true;path('');cancelAnimationFrame(raf);raf=0
 }
 function pause(){
  if(mode!=='play'&&mode!=='ready')return
  g.prePause=mode;mode='pause';sound.fx('pause');sound.mix()
- modal('<small>'+title()+'</small><h2>Paused</h2><p>'+guide()+'</p>'+btn('resume','Resume')+btn('restart','Restart','secondary')+gamesBtn())
+ modal('<small>'+title()+'</small><h2>'+t('Paused')+'</h2><p>'+guide()+'</p>'+btn('resume',t('Resume'))+btn('restart',t('Restart'),'secondary')+gamesBtn())
 }
-function guide(){if(newGames[game])return newGames[game].guide;return 'Slide or tap a lane. Catch the ticket items in order, left to right. Later, lanes switch and other ticket items ride along. Three wrong items end your run.'}
-function title(){return (newGames[game]?.name||'Tray Drift')+' · '+(world?'Doom':'Spice')}
+function guide(){if(newGames[game])return newGames[game].guide;return t('Slide or tap a lane. Catch the ticket items in order, left to right. Later, lanes switch and other ticket items ride along. Three wrong items end your run.')}
+function title(){return (newGames[game]?.name||t('Tray Drift'))+' · '+(world?t('Doom'):t('Spice'))}
 $('#pause').onclick=pause
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('blur',pause)
@@ -86,15 +86,15 @@ function score(){
  $('#score').classList.toggle('long',g.score>9999)
  $('#score').classList.toggle('challenge',g.challenge!==null)
  $('#score').innerHTML='<span class="mini '+(game==='tray'||game==='bag'?'bell':'')+'"></span>'+g.score
- const goal=g.challenge===null?'':(g.score>g.challenge?'Beat ':'Target ')+g.challenge
+ const goal=g.challenge===null?'':(g.score>g.challenge?t('Beat '):t('Target '))+g.challenge
  if(goal)$('#score').innerHTML+='<small>'+goal+'</small>'
- $('#score').setAttribute('aria-label',g.score+(game==='bag'?' bags':game==='tray'?' orders':' burgers')+' '+goal)
+ $('#score').setAttribute('aria-label',count(g.score,game==='bag'?'bag':game==='tray'?'order':'burger')+' '+goal)
 }
 async function start(which){
  const id=++seq;game=which;stage.dataset.name=game;path(game);home.hidden=true;stage.hidden=false;mode='loading';sound.scene(world);size()
- modal('<h2>Heating up…</h2>')
+ modal('<h2>'+t('Heating up…')+'</h2>')
  try{await loadArt();await document.fonts.ready}catch{
-  if(seq===id)modal('<h2>Art failed to load</h2>'+btn('reload','Try again')+gamesBtn());return
+  if(seq===id)modal('<h2>'+t('Art failed to load')+'</h2>'+btn('reload',t('Try again'))+gamesBtn());return
  }
  if(seq!==id)return
  size()
@@ -199,7 +199,7 @@ function newRow(){
  const rest=g.order.filter(x=>x!==target)
  if(g.score>=6&&rest.length&&Math.random()<Math.min(.65,.25+(g.score-6)*.02)){
   g.options=shuffle([target,pick(rest),other[0]])
-  if(!g.toldOrder){g.toldOrder=true;say('Serve in ticket order!',false,1.4)}
+  if(!g.toldOrder){g.toldOrder=true;say(t('Serve in ticket order!'),false,1.4)}
  }
  if(!g.t){g.options=[3,2,0];g.row=.68}else g.row=0
  // On advanced orders the three pickups slide one position as they crest the hill.
@@ -214,13 +214,13 @@ function pickup(){
   if(g.filled===g.order.length){
    g.score++;score();g.streak++;g.best=Math.max(g.best,g.streak)
    g.delay=.4+.33/(1+g.score*.11)
-   if(g.streak%3===0){chefCall(g.streak+' in a row!')}else say('Order up!')
+   if(g.streak%3===0){chefCall(g.streak+t(' in a row!'))}else say(t('Order up!'))
    burst(200,H*.65,34);sound.fx('bell')
   }
  }else{
   g.errors++;g.lives--;g.streak=0;g.shake=.2;sound.fx('burn')
   if(!g.lives){end();return}
-  say(g.lives===1?'Last chance!':'Wrong item',true,.6)
+  say(g.lives===1?t('Last chance!'):t('Wrong item'),true,.6)
   g.spill={item,x:200+g.x*98,y:H*.63,vx:g.x>0?-340:340,vy:-305,rot:0}
  }
  if(!g.delay)newRow()
@@ -269,14 +269,18 @@ function round(x,y,w,h,r,fill,border,l=2){
  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()
  if(border){c.strokeStyle=border;c.lineWidth=l;c.stroke()}
 }
-function text(s,x,y,size=22,color='#fff5db',outline=0){
+// max: the widest the text may be. A longer text (the Russian of a short English label) gets a smaller size.
+function text(s,x,y,size=22,color='#fff5db',outline=0,max=0){
  c.font=size+'px Pop, sans-serif';c.textAlign='center';c.textBaseline='middle'
+ if(max){const wide=c.measureText(s).width;if(wide>max)c.font=size*max/wide+'px Pop, sans-serif'}
  if(outline){c.strokeStyle='#27130d';c.lineWidth=outline;c.lineJoin='round';c.strokeText(s,x,y)}
  c.fillStyle=color;c.fillText(s,x,y)
 }
 function badge(s,x,y,w,size=19,light=false){
+ // The pill grows with its text, up to the width of the field (400).
+ c.font=size+'px Pop, sans-serif';w=Math.min(388,Math.max(w,c.measureText(s).width+34))
  round(x-w/2,y-19,w,38,19,light?'#fff3d9':'#1b110be6','#ffeec8',1.6)
- text(s,x,y+1,size,light?'#28160c':'#fff5db')
+ text(s,x,y+1,size,light?'#28160c':'#fff5db',0,w-28)
 }
 function sprite(img,id,x,y,w,h=w,rot=0){
  const a=img.width/3,b=img.height/3

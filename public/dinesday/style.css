@@ -1,4 +1,6 @@
 @font-face{font-family:Pop;src:url(lilita.ttf)}@font-face{font-family:Allo;src:url(allo-sharp-latin.woff2);font-weight:400 800}
+/* Russian letters: cuts of Allo (tools/font/cut-cyrillic.py). A browser asks for them only when a Russian letter is on screen. */
+@font-face{font-family:Pop;src:url(allo-round-cyrillic.woff2);unicode-range:U+0401,U+0410-044F,U+0451,U+2116,U+20BD}@font-face{font-family:Allo;src:url(allo-sharp-cyrillic.woff2);font-weight:400 800;unicode-range:U+0401,U+0410-044F,U+0451,U+2116,U+20BD}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
 body{margin:0;background:#100c0c;color:#fff3d9;font:700 16px Allo,system-ui;overflow:hidden;overscroll-behavior:none;--accent:#ffb641;--tint:#55210b;--hi:#ffe485;--x:0%;height:100vh;height:100dvh}

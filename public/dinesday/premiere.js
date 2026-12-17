@@ -130,8 +130,8 @@ function startDepth(duel){
 function showResult(record){
  const tray=game==='tray'
  const unit=game==='bag'?'bag':tray?'order':'burger'
- const value=g.score+' '+unit+(g.score===1?'':'s')
- const name=title(),description=(game==='bag'?'I packed ':'I served ')+value+' in '+name+'. Can you beat my score?'
+ const value=count(g.score,unit)
+ const name=title(),description=(game==='bag'?t('I packed {n} in {game}. Can you beat my score?'):t('I served {n} in {game}. Can you beat my score?')).replace('{n}',value).replace('{game}',name)
  // The page names its public address (a canonical link) on the site; a copy elsewhere shares its own address.
  const url=new URL($('link[rel="canonical"]')?.href||location.origin+location.pathname)
  url.search=new URLSearchParams({game,world:world?'doom':'spice',beat:g.score})
@@ -139,13 +139,13 @@ function showResult(record){
  const x='https://x.com/intent/post?text='+encodeURIComponent(description)+'&url='+encodeURIComponent(link)
  const li='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(link)
  const target=g.challenge
- const result=target!==null?(g.score>+target?'You beat ':g.score===+target?'You matched ':'Score to beat · ')+Number(target):''
- const stat=game==='crew'?'Largest crew · '+g.peak:game==='bag'?'Items packed · '+g.packed:'Best streak · '+g.best
- modal('<div class="chef"></div><small>'+name+'</small><h2>'+value+'</h2><p>'+stat+'<br>Personal best · '+record+(result?'<br>'+result:'')+'</p>'+
-  btn('restart','Play again')+gamesBtn()+
-  '<section id="sharing" aria-label="Share score"><a id="toX" aria-label="Share on X" target="_blank" rel="noopener noreferrer" href="'+x+'">X</a><button id="ig">Instagram</button><a id="linkedin" target="_blank" rel="noopener noreferrer" href="'+li+'">LinkedIn</a><button id="native">Share</button></section><div id="shareNote" role="status"></div>'+
+ const result=target!==null?(g.score>+target?t('You beat '):g.score===+target?t('You matched '):t('Score to beat · '))+Number(target):''
+ const stat=game==='crew'?t('Largest crew · ')+g.peak:game==='bag'?t('Items packed · ')+g.packed:t('Best streak · ')+g.best
+ modal('<div class="chef"></div><small>'+name+'</small><h2>'+value+'</h2><p>'+stat+'<br>'+t('Personal best · ')+record+(result?'<br>'+result:'')+'</p>'+
+  btn('restart',t('Play again'))+gamesBtn()+
+  '<section id="sharing" aria-label="'+t('Share score')+'"><a id="toX" aria-label="'+t('Share on X')+'" target="_blank" rel="noopener noreferrer" href="'+x+'">X</a><button id="ig">Instagram</button><a id="linkedin" target="_blank" rel="noopener noreferrer" href="'+li+'">LinkedIn</a><button id="native">'+t('Share')+'</button></section><div id="shareNote" role="status"></div>'+
   // One line that leads to the company. The address says where the visit came from.
-  '<a id="by" target="_blank" rel="noopener" href="https://aldenteai.com/?utm_source=premiere-arcade&utm_medium=game&utm_campaign=2026-12-dinesday"><img src="logo-white.svg" alt="Aldente AI"><span>Vision AI for restaurant chains</span></a>')
+  '<a id="by" target="_blank" rel="noopener" href="https://aldenteai.com/?utm_source=premiere-arcade&utm_medium=game&utm_campaign=2026-12-dinesday"><img src="logo-white.svg" alt="Aldente AI"><span>'+t('Vision AI for restaurant chains')+'</span></a>')
  const shared=channel=>tally('share',{channel,game})
  $('#toX').onclick=()=>shared('x')
  $('#by').onclick=()=>tally('aldente',{game,score:g.score})
@@ -155,17 +155,17 @@ function showResult(record){
   try{await navigator.clipboard.writeText(str);report(msg)}
   catch{
    const box=document.createElement('textarea');box.readOnly=true;box.value=str
-   report('Select and copy your score.');note.append(box);box.select()
+   report(t('Select and copy your score.'));note.append(box);box.select()
   }
  }
- $('#linkedin').onclick=()=>{shared('linkedin');copy(full,'Score copied. Paste it into your LinkedIn post.')}
+ $('#linkedin').onclick=()=>{shared('linkedin');copy(full,t('Score copied. Paste it into your LinkedIn post.'))}
  $('#native').onclick=async()=>{
   shared('share')
   if(navigator.share){
    try{await navigator.share({title:name,text:description,url:link});return}
    catch(e){if(e.name==='AbortError')return}
   }
-  await copy(full,'Score and challenge link copied.')
+  await copy(full,t('Score and challenge link copied.'))
  }
  // Prepare before the gesture because some mobile browsers require synchronous share().
  const still=document.createElement('canvas');still.width=canvas.width;still.height=canvas.height
@@ -175,21 +175,21 @@ function showResult(record){
  pen.textAlign='center';pen.fillStyle=world?'#76ff9a':'#ffd479';pen.font=W*.067+'px Pop, sans-serif'
  pen.fillText(name.toUpperCase(),W/2,h*.80)
  pen.fillStyle='#fff1ce';pen.font=W*.102+'px Pop, sans-serif';pen.fillText(value,W/2,h*.883)
- pen.font=W*.047+'px Allo, sans-serif';pen.fillText('Can you beat my score?   ·   Aldente AI',W/2,h*.95)
+ pen.font=W*.047+'px Allo, sans-serif';pen.fillText(t('Can you beat my score?   ·   Aldente AI'),W/2,h*.95)
  const ig=$('#ig');ig.disabled=true
  still.toBlob(blob=>{
   ig.disabled=false
-  if(!blob){ig.onclick=()=>copy(full,'Score copied. Paste it on Instagram.');return}
+  if(!blob){ig.onclick=()=>copy(full,t('Score copied. Paste it on Instagram.'));return}
   const file=new File([blob],game+'-'+g.score+'.png',{type:'image/png'})
   ig.onclick=async()=>{
    shared('instagram')
    if(navigator.canShare?.({files:[file]})){
-    try{report('Choose Instagram in the share sheet.');await navigator.share({files:[file]});return}
+    try{report(t('Choose Instagram in the share sheet.'));await navigator.share({files:[file]});return}
     catch(e){if(e.name==='AbortError'){report('');return}}
    }
    const a=document.createElement('a');a.download=file.name;a.href=URL.createObjectURL(file);a.click()
    setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-   report('Save the game screenshot and add it to your Instagram story.')
+   report(t('Save the game screenshot and add it to your Instagram story.'))
   }
  },'image/png')
 }
